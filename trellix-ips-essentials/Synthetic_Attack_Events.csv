@@ -1,0 +1,101 @@
+Event_Time,Attack_Name,Signature_ID,Source_IP,Destination_IP,Source_Port,Destination_Port,Protocol,Direction,Severity,Response,Sensor,Interface,Event_Count,CVE,Acknowledgement_Status
+2026-11-17 08:00:00,HTTP Command Injection Attempt (synthetic 01),SYN-0001,198.51.100.20,203.0.113.5,1024,80,TCP,Outbound,Critical,Alert,NS-EDGE-01,G3/1,1,,Acknowledged
+2026-11-17 08:13:07,Suspicious Executable Download (synthetic 04),SYN-0004,192.0.2.15,203.0.113.8,1031,443,UDP,Inbound,High,Block,NS-EDGE-02,G3/2,1,,Unacknowledged
+2026-11-17 08:26:14,Malware Callback Pattern (synthetic 07),SYN-0007,192.0.2.20,203.0.113.11,1038,445,ICMP,Inbound,Medium,Block,NS-DMZ-01,G5/1,2,,Unacknowledged
+2026-11-17 09:39:21,Stack Buffer Overflow Attempt (synthetic 10),SYN-0010,192.0.2.25,203.0.113.14,1045,25,TCP,Inbound,Low,Alert,NS-EDGE-01,G5/2,3,,Unacknowledged
+2026-11-17 09:52:28,RDP Brute Force Pattern (synthetic 13),SYN-0013,192.0.2.30,203.0.113.17,1052,53,UDP,Outbound,Info,Block,NS-EDGE-02,G3/1,5,,Unacknowledged
+2026-11-17 09:05:35,Suspicious PowerShell Download (synthetic 16),SYN-0016,192.0.2.35,203.0.113.20,1059,80,ICMP,Inbound,Critical,Block,NS-DMZ-01,G3/2,8,,Acknowledged
+2026-11-17 10:18:42,SSH Brute Force Pattern (synthetic 19),SYN-0019,192.0.2.40,203.0.113.23,1066,443,TCP,Inbound,High,Alert,NS-EDGE-01,G5/1,21,,Unacknowledged
+2026-11-17 10:31:49,SQL Injection in URI (synthetic 02),SYN-0002,192.0.2.45,203.0.113.26,1073,445,UDP,Inbound,Medium,Block,NS-EDGE-02,G5/2,44,,Unacknowledged
+2026-11-17 10:44:56,TCP Port Scan Detected (synthetic 05),SYN-0005,192.0.2.50,203.0.113.29,1080,25,ICMP,Outbound,Low,Block,NS-DMZ-01,G3/1,1,,Unacknowledged
+2026-11-17 11:57:03,Malformed SMB Header (synthetic 08),SYN-0008,198.51.100.29,203.0.113.32,1087,53,TCP,Inbound,Info,Alert,NS-EDGE-01,G3/2,1,,Unacknowledged
+2026-11-17 11:10:10,DNS Tunnelling Pattern (synthetic 11),SYN-0011,192.0.2.60,203.0.113.35,1094,80,UDP,Inbound,Critical,Block,NS-EDGE-02,G5/1,2,,Acknowledged
+2026-11-17 12:23:17,Kerberos Ticket Anomaly (synthetic 14),SYN-0014,192.0.2.65,203.0.113.38,1101,443,ICMP,Inbound,High,Block,NS-DMZ-01,G5/2,3,,Unacknowledged
+2026-11-17 12:36:24,SMB Lateral Movement Pattern (synthetic 17),SYN-0017,192.0.2.70,203.0.113.41,1108,445,TCP,Outbound,Medium,Alert,NS-EDGE-01,G3/1,5,,Unacknowledged
+2026-11-17 12:49:31,Outbound C2 Beacon Pattern (synthetic 20),SYN-0020,192.0.2.75,203.0.113.44,1115,25,UDP,Inbound,Low,Block,NS-EDGE-02,G3/2,8,,Unacknowledged
+2026-11-17 13:02:38,Cross-Site Scripting in Form (synthetic 03),SYN-0003,192.0.2.80,203.0.113.47,1122,53,ICMP,Inbound,Info,Block,NS-DMZ-01,G5/1,21,,Unacknowledged
+2026-11-17 13:15:45,SYN Flood Threshold Exceeded (synthetic 06),SYN-0006,192.0.2.85,203.0.113.50,1129,80,TCP,Inbound,Critical,Alert,NS-EDGE-01,G5/2,44,,Acknowledged
+2026-11-17 13:28:52,Peer-to-Peer Client Detected (synthetic 09),SYN-0009,192.0.2.90,203.0.113.53,1136,443,UDP,Outbound,High,Block,NS-EDGE-02,G3/1,1,,Unacknowledged
+2026-11-17 14:41:59,SMTP Attachment With Macro (synthetic 12),SYN-0012,192.0.2.95,203.0.113.56,1143,445,ICMP,Inbound,Medium,Block,NS-DMZ-01,G3/2,1,,Unacknowledged
+2026-11-17 14:54:06,TLS Certificate Mismatch (synthetic 15),SYN-0015,198.51.100.38,203.0.113.59,1150,25,TCP,Inbound,Low,Alert,NS-EDGE-01,G5/1,2,,Unacknowledged
+2026-11-17 15:07:13,ICMP Tunnel Pattern (synthetic 18),SYN-0018,192.0.2.105,203.0.113.62,1157,53,UDP,Inbound,Info,Block,NS-EDGE-02,G5/2,3,,Unacknowledged
+2026-11-17 15:20:20,HTTP Command Injection Attempt (synthetic 01),SYN-0001,192.0.2.110,203.0.113.65,1164,80,ICMP,Outbound,Critical,Block,NS-DMZ-01,G3/1,5,,Acknowledged
+2026-11-17 15:33:27,Suspicious Executable Download (synthetic 04),SYN-0004,192.0.2.115,203.0.113.68,1171,443,TCP,Inbound,High,Alert,NS-EDGE-01,G3/2,8,,Unacknowledged
+2026-11-17 16:46:34,Malware Callback Pattern (synthetic 07),SYN-0007,192.0.2.120,203.0.113.71,1178,445,UDP,Inbound,Medium,Block,NS-EDGE-02,G5/1,21,,Unacknowledged
+2026-11-17 16:59:41,Stack Buffer Overflow Attempt (synthetic 10),SYN-0010,192.0.2.125,203.0.113.74,1185,25,ICMP,Inbound,Low,Block,NS-DMZ-01,G5/2,44,,Unacknowledged
+2026-11-17 16:12:48,RDP Brute Force Pattern (synthetic 13),SYN-0013,192.0.2.130,203.0.113.77,1192,53,TCP,Outbound,Info,Alert,NS-EDGE-01,G3/1,1,,Unacknowledged
+2026-11-17 17:25:55,Suspicious PowerShell Download (synthetic 16),SYN-0016,192.0.2.135,203.0.113.80,1199,80,UDP,Inbound,Critical,Block,NS-EDGE-02,G3/2,1,,Acknowledged
+2026-11-17 17:38:02,SSH Brute Force Pattern (synthetic 19),SYN-0019,192.0.2.140,203.0.113.83,1206,443,ICMP,Inbound,High,Block,NS-DMZ-01,G5/1,2,,Unacknowledged
+2026-11-17 17:51:09,SQL Injection in URI (synthetic 02),SYN-0002,198.51.100.47,203.0.113.86,1213,445,TCP,Inbound,Medium,Alert,NS-EDGE-01,G5/2,3,,Unacknowledged
+2026-11-17 18:04:16,TCP Port Scan Detected (synthetic 05),SYN-0005,192.0.2.150,203.0.113.89,1220,25,UDP,Outbound,Low,Block,NS-EDGE-02,G3/1,5,,Unacknowledged
+2026-11-17 18:17:23,Malformed SMB Header (synthetic 08),SYN-0008,192.0.2.155,203.0.113.92,1227,53,ICMP,Inbound,Info,Block,NS-DMZ-01,G3/2,8,,Unacknowledged
+2026-11-17 19:30:30,DNS Tunnelling Pattern (synthetic 11),SYN-0011,192.0.2.160,203.0.113.5,1234,80,TCP,Inbound,Critical,Alert,NS-EDGE-01,G5/1,21,,Acknowledged
+2026-11-17 19:43:37,Kerberos Ticket Anomaly (synthetic 14),SYN-0014,192.0.2.165,203.0.113.8,1241,443,UDP,Inbound,High,Block,NS-EDGE-02,G5/2,44,,Unacknowledged
+2026-11-17 19:56:44,SMB Lateral Movement Pattern (synthetic 17),SYN-0017,192.0.2.170,203.0.113.11,1248,445,ICMP,Outbound,Medium,Block,NS-DMZ-01,G3/1,1,,Unacknowledged
+2026-11-17 20:09:51,Outbound C2 Beacon Pattern (synthetic 20),SYN-0020,192.0.2.175,203.0.113.14,1255,25,TCP,Inbound,Low,Alert,NS-EDGE-01,G3/2,1,,Unacknowledged
+2026-11-17 20:22:58,Cross-Site Scripting in Form (synthetic 03),SYN-0003,192.0.2.180,203.0.113.17,1262,53,UDP,Inbound,Info,Block,NS-EDGE-02,G5/1,2,,Unacknowledged
+2026-11-17 20:35:05,SYN Flood Threshold Exceeded (synthetic 06),SYN-0006,192.0.2.185,203.0.113.20,1269,80,ICMP,Inbound,Critical,Block,NS-DMZ-01,G5/2,3,,Acknowledged
+2026-11-17 21:48:12,Peer-to-Peer Client Detected (synthetic 09),SYN-0009,198.51.100.56,203.0.113.23,1276,443,TCP,Outbound,High,Alert,NS-EDGE-01,G3/1,5,,Unacknowledged
+2026-11-17 21:01:19,SMTP Attachment With Macro (synthetic 12),SYN-0012,192.0.2.195,203.0.113.26,1283,445,UDP,Inbound,Medium,Block,NS-EDGE-02,G3/2,8,,Unacknowledged
+2026-11-17 22:14:26,TLS Certificate Mismatch (synthetic 15),SYN-0015,192.0.2.200,203.0.113.29,1290,25,ICMP,Inbound,Low,Block,NS-DMZ-01,G5/1,21,,Unacknowledged
+2026-11-17 22:27:33,ICMP Tunnel Pattern (synthetic 18),SYN-0018,192.0.2.205,203.0.113.32,1297,53,TCP,Inbound,Info,Alert,NS-EDGE-01,G5/2,44,,Unacknowledged
+2026-11-17 22:40:40,HTTP Command Injection Attempt (synthetic 01),SYN-0001,192.0.2.10,203.0.113.35,1304,80,UDP,Outbound,Critical,Block,NS-EDGE-02,G3/1,1,,Acknowledged
+2026-11-17 23:53:47,Suspicious Executable Download (synthetic 04),SYN-0004,192.0.2.15,203.0.113.38,1311,443,ICMP,Inbound,High,Block,NS-DMZ-01,G3/2,1,,Unacknowledged
+2026-11-17 23:06:54,Malware Callback Pattern (synthetic 07),SYN-0007,192.0.2.20,203.0.113.41,1318,445,TCP,Inbound,Medium,Alert,NS-EDGE-01,G5/1,2,,Unacknowledged
+2026-11-17 23:19:01,Stack Buffer Overflow Attempt (synthetic 10),SYN-0010,192.0.2.25,203.0.113.44,1325,25,UDP,Inbound,Low,Block,NS-EDGE-02,G5/2,3,,Unacknowledged
+2026-11-17 24:32:08,RDP Brute Force Pattern (synthetic 13),SYN-0013,192.0.2.30,203.0.113.47,1332,53,ICMP,Outbound,Info,Block,NS-DMZ-01,G3/1,5,,Unacknowledged
+2026-11-17 24:45:15,Suspicious PowerShell Download (synthetic 16),SYN-0016,198.51.100.65,203.0.113.50,1339,80,TCP,Inbound,Critical,Alert,NS-EDGE-01,G3/2,8,,Acknowledged
+2026-11-17 25:58:22,SSH Brute Force Pattern (synthetic 19),SYN-0019,192.0.2.40,203.0.113.53,1346,443,UDP,Inbound,High,Block,NS-EDGE-02,G5/1,21,,Unacknowledged
+2026-11-17 25:11:29,SQL Injection in URI (synthetic 02),SYN-0002,192.0.2.45,203.0.113.56,1353,445,ICMP,Inbound,Medium,Block,NS-DMZ-01,G5/2,44,,Unacknowledged
+2026-11-17 25:24:36,TCP Port Scan Detected (synthetic 05),SYN-0005,192.0.2.50,203.0.113.59,1360,25,TCP,Outbound,Low,Alert,NS-EDGE-01,G3/1,1,,Unacknowledged
+2026-11-17 26:37:43,Malformed SMB Header (synthetic 08),SYN-0008,192.0.2.55,203.0.113.62,1367,53,UDP,Inbound,Info,Block,NS-EDGE-02,G3/2,1,,Unacknowledged
+2026-11-17 26:50:50,DNS Tunnelling Pattern (synthetic 11),SYN-0011,192.0.2.60,203.0.113.65,1374,80,ICMP,Inbound,Critical,Block,NS-DMZ-01,G5/1,2,,Acknowledged
+2026-11-17 26:03:57,Kerberos Ticket Anomaly (synthetic 14),SYN-0014,192.0.2.65,203.0.113.68,1381,443,TCP,Inbound,High,Alert,NS-EDGE-01,G5/2,3,,Unacknowledged
+2026-11-17 27:16:04,SMB Lateral Movement Pattern (synthetic 17),SYN-0017,192.0.2.70,203.0.113.71,1388,445,UDP,Outbound,Medium,Block,NS-EDGE-02,G3/1,5,,Unacknowledged
+2026-11-17 27:29:11,Outbound C2 Beacon Pattern (synthetic 20),SYN-0020,192.0.2.75,203.0.113.74,1395,25,ICMP,Inbound,Low,Block,NS-DMZ-01,G3/2,8,,Unacknowledged
+2026-11-17 27:42:18,Cross-Site Scripting in Form (synthetic 03),SYN-0003,198.51.100.74,203.0.113.77,1402,53,TCP,Inbound,Info,Alert,NS-EDGE-01,G5/1,21,,Unacknowledged
+2026-11-17 28:55:25,SYN Flood Threshold Exceeded (synthetic 06),SYN-0006,192.0.2.85,203.0.113.80,1409,80,UDP,Inbound,Critical,Block,NS-EDGE-02,G5/2,44,,Acknowledged
+2026-11-17 28:08:32,Peer-to-Peer Client Detected (synthetic 09),SYN-0009,192.0.2.90,203.0.113.83,1416,443,ICMP,Outbound,High,Block,NS-DMZ-01,G3/1,1,,Unacknowledged
+2026-11-17 29:21:39,SMTP Attachment With Macro (synthetic 12),SYN-0012,192.0.2.95,203.0.113.86,1423,445,TCP,Inbound,Medium,Alert,NS-EDGE-01,G3/2,1,,Unacknowledged
+2026-11-17 29:34:46,TLS Certificate Mismatch (synthetic 15),SYN-0015,192.0.2.100,203.0.113.89,1430,25,UDP,Inbound,Low,Block,NS-EDGE-02,G5/1,2,,Unacknowledged
+2026-11-17 29:47:53,ICMP Tunnel Pattern (synthetic 18),SYN-0018,192.0.2.105,203.0.113.92,1437,53,ICMP,Inbound,Info,Block,NS-DMZ-01,G5/2,3,,Unacknowledged
+2026-11-17 30:00:00,HTTP Command Injection Attempt (synthetic 01),SYN-0001,192.0.2.110,203.0.113.5,1444,80,TCP,Outbound,Critical,Alert,NS-EDGE-01,G3/1,5,,Acknowledged
+2026-11-17 30:13:07,Suspicious Executable Download (synthetic 04),SYN-0004,192.0.2.115,203.0.113.8,1451,443,UDP,Inbound,High,Block,NS-EDGE-02,G3/2,8,,Unacknowledged
+2026-11-17 30:26:14,Malware Callback Pattern (synthetic 07),SYN-0007,192.0.2.120,203.0.113.11,1458,445,ICMP,Inbound,Medium,Block,NS-DMZ-01,G5/1,21,,Unacknowledged
+2026-11-17 31:39:21,Stack Buffer Overflow Attempt (synthetic 10),SYN-0010,198.51.100.23,203.0.113.14,1465,25,TCP,Inbound,Low,Alert,NS-EDGE-01,G5/2,44,,Unacknowledged
+2026-11-17 31:52:28,RDP Brute Force Pattern (synthetic 13),SYN-0013,192.0.2.130,203.0.113.17,1472,53,UDP,Outbound,Info,Block,NS-EDGE-02,G3/1,1,,Unacknowledged
+2026-11-17 32:05:35,Suspicious PowerShell Download (synthetic 16),SYN-0016,192.0.2.135,203.0.113.20,1479,80,ICMP,Inbound,Critical,Block,NS-DMZ-01,G3/2,1,,Acknowledged
+2026-11-17 32:18:42,SSH Brute Force Pattern (synthetic 19),SYN-0019,192.0.2.140,203.0.113.23,1486,443,TCP,Inbound,High,Alert,NS-EDGE-01,G5/1,2,,Unacknowledged
+2026-11-17 32:31:49,SQL Injection in URI (synthetic 02),SYN-0002,192.0.2.145,203.0.113.26,1493,445,UDP,Inbound,Medium,Block,NS-EDGE-02,G5/2,3,,Unacknowledged
+2026-11-17 33:44:56,TCP Port Scan Detected (synthetic 05),SYN-0005,192.0.2.150,203.0.113.29,1500,25,ICMP,Outbound,Low,Block,NS-DMZ-01,G3/1,5,,Unacknowledged
+2026-11-17 33:57:03,Malformed SMB Header (synthetic 08),SYN-0008,192.0.2.155,203.0.113.32,1507,53,TCP,Inbound,Info,Alert,NS-EDGE-01,G3/2,8,,Unacknowledged
+2026-11-17 33:10:10,DNS Tunnelling Pattern (synthetic 11),SYN-0011,192.0.2.160,203.0.113.35,1514,80,UDP,Inbound,Critical,Block,NS-EDGE-02,G5/1,21,,Acknowledged
+2026-11-17 34:23:17,Kerberos Ticket Anomaly (synthetic 14),SYN-0014,192.0.2.165,203.0.113.38,1521,443,ICMP,Inbound,High,Block,NS-DMZ-01,G5/2,44,,Unacknowledged
+2026-11-17 34:36:24,SMB Lateral Movement Pattern (synthetic 17),SYN-0017,198.51.100.32,203.0.113.41,1528,445,TCP,Outbound,Medium,Alert,NS-EDGE-01,G3/1,1,,Unacknowledged
+2026-11-17 35:49:31,Outbound C2 Beacon Pattern (synthetic 20),SYN-0020,192.0.2.175,203.0.113.44,1535,25,UDP,Inbound,Low,Block,NS-EDGE-02,G3/2,1,,Unacknowledged
+2026-11-17 35:02:38,Cross-Site Scripting in Form (synthetic 03),SYN-0003,192.0.2.180,203.0.113.47,1542,53,ICMP,Inbound,Info,Block,NS-DMZ-01,G5/1,2,,Unacknowledged
+2026-11-17 35:15:45,SYN Flood Threshold Exceeded (synthetic 06),SYN-0006,192.0.2.185,203.0.113.50,1549,80,TCP,Inbound,Critical,Alert,NS-EDGE-01,G5/2,3,,Acknowledged
+2026-11-17 36:28:52,Peer-to-Peer Client Detected (synthetic 09),SYN-0009,192.0.2.190,203.0.113.53,1556,443,UDP,Outbound,High,Block,NS-EDGE-02,G3/1,5,,Unacknowledged
+2026-11-17 36:41:59,SMTP Attachment With Macro (synthetic 12),SYN-0012,192.0.2.195,203.0.113.56,1563,445,ICMP,Inbound,Medium,Block,NS-DMZ-01,G3/2,8,,Unacknowledged
+2026-11-17 36:54:06,TLS Certificate Mismatch (synthetic 15),SYN-0015,192.0.2.200,203.0.113.59,1570,25,TCP,Inbound,Low,Alert,NS-EDGE-01,G5/1,21,,Unacknowledged
+2026-11-17 37:07:13,ICMP Tunnel Pattern (synthetic 18),SYN-0018,192.0.2.205,203.0.113.62,1577,53,UDP,Inbound,Info,Block,NS-EDGE-02,G5/2,44,,Unacknowledged
+2026-11-17 37:20:20,HTTP Command Injection Attempt (synthetic 01),SYN-0001,192.0.2.10,203.0.113.65,1584,80,ICMP,Outbound,Critical,Block,NS-DMZ-01,G3/1,1,,Acknowledged
+2026-11-17 37:33:27,Suspicious Executable Download (synthetic 04),SYN-0004,198.51.100.41,203.0.113.68,1591,443,TCP,Inbound,High,Alert,NS-EDGE-01,G3/2,1,,Unacknowledged
+2026-11-17 38:46:34,Malware Callback Pattern (synthetic 07),SYN-0007,192.0.2.20,203.0.113.71,1598,445,UDP,Inbound,Medium,Block,NS-EDGE-02,G5/1,2,,Unacknowledged
+2026-11-17 38:59:41,Stack Buffer Overflow Attempt (synthetic 10),SYN-0010,192.0.2.25,203.0.113.74,1605,25,ICMP,Inbound,Low,Block,NS-DMZ-01,G5/2,3,,Unacknowledged
+2026-11-17 39:12:48,RDP Brute Force Pattern (synthetic 13),SYN-0013,192.0.2.30,203.0.113.77,1612,53,TCP,Outbound,Info,Alert,NS-EDGE-01,G3/1,5,,Unacknowledged
+2026-11-17 39:25:55,Suspicious PowerShell Download (synthetic 16),SYN-0016,192.0.2.35,203.0.113.80,1619,80,UDP,Inbound,Critical,Block,NS-EDGE-02,G3/2,8,,Acknowledged
+2026-11-17 39:38:02,SSH Brute Force Pattern (synthetic 19),SYN-0019,192.0.2.40,203.0.113.83,1626,443,ICMP,Inbound,High,Block,NS-DMZ-01,G5/1,21,,Unacknowledged
+2026-11-17 40:51:09,SQL Injection in URI (synthetic 02),SYN-0002,192.0.2.45,203.0.113.86,1633,445,TCP,Inbound,Medium,Alert,NS-EDGE-01,G5/2,44,,Unacknowledged
+2026-11-17 40:04:16,TCP Port Scan Detected (synthetic 05),SYN-0005,192.0.2.50,203.0.113.89,1640,25,UDP,Outbound,Low,Block,NS-EDGE-02,G3/1,1,,Unacknowledged
+2026-11-17 40:17:23,Malformed SMB Header (synthetic 08),SYN-0008,192.0.2.55,203.0.113.92,1647,53,ICMP,Inbound,Info,Block,NS-DMZ-01,G3/2,1,,Unacknowledged
+2026-11-17 41:30:30,DNS Tunnelling Pattern (synthetic 11),SYN-0011,198.51.100.50,203.0.113.5,1654,80,TCP,Inbound,Critical,Alert,NS-EDGE-01,G5/1,2,,Acknowledged
+2026-11-17 41:43:37,Kerberos Ticket Anomaly (synthetic 14),SYN-0014,192.0.2.65,203.0.113.8,1661,443,UDP,Inbound,High,Block,NS-EDGE-02,G5/2,3,,Unacknowledged
+2026-11-17 42:56:44,SMB Lateral Movement Pattern (synthetic 17),SYN-0017,192.0.2.70,203.0.113.11,1668,445,ICMP,Outbound,Medium,Block,NS-DMZ-01,G3/1,5,,Unacknowledged
+2026-11-17 42:09:51,Outbound C2 Beacon Pattern (synthetic 20),SYN-0020,192.0.2.75,203.0.113.14,1675,25,TCP,Inbound,Low,Alert,NS-EDGE-01,G3/2,8,,Unacknowledged
+2026-11-17 42:22:58,Cross-Site Scripting in Form (synthetic 03),SYN-0003,192.0.2.80,203.0.113.17,1682,53,UDP,Inbound,Info,Block,NS-EDGE-02,G5/1,21,,Unacknowledged
+2026-11-17 43:35:05,SYN Flood Threshold Exceeded (synthetic 06),SYN-0006,192.0.2.85,203.0.113.20,1689,80,ICMP,Inbound,Critical,Block,NS-DMZ-01,G5/2,44,,Acknowledged
+2026-11-17 43:48:12,Peer-to-Peer Client Detected (synthetic 09),SYN-0009,192.0.2.90,203.0.113.23,1696,443,TCP,Outbound,High,Alert,NS-EDGE-01,G3/1,1,,Unacknowledged
+2026-11-17 43:01:19,SMTP Attachment With Macro (synthetic 12),SYN-0012,192.0.2.95,203.0.113.26,1703,445,UDP,Inbound,Medium,Block,NS-EDGE-02,G3/2,1,,Unacknowledged
+2026-11-17 44:14:26,TLS Certificate Mismatch (synthetic 15),SYN-0015,192.0.2.100,203.0.113.29,1710,25,ICMP,Inbound,Low,Block,NS-DMZ-01,G5/1,2,,Unacknowledged
+2026-11-17 44:27:33,ICMP Tunnel Pattern (synthetic 18),SYN-0018,198.51.100.59,203.0.113.32,1717,53,TCP,Inbound,Info,Alert,NS-EDGE-01,G5/2,3,,Unacknowledged

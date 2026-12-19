@@ -1,0 +1,21 @@
+Welcome to the Trellix IPS Essentials starter kit, from SecOps Template Lab. This short preview explains what is in the free kit, how to use it on a shift, and where its limits are.
+
+The kit has five parts. A daily health check workbook, a verified command line reference, a GUI navigation reference, five troubleshooting scenarios, and synthetic sample data you can safely practise on.
+
+Start with the daily health check. Open it at the beginning of a shift and record one row per device. You are looking for a small number of things, in a fixed order. Is the Manager reachable over HTTPS? Does the dashboard show the Manager as up and the sensor as active? On the sensor, does the status command report that the system is initialized and healthy, with trust established and all three channels up? Are the ports that should be carrying traffic actually operational? Is throughput within the baseline you agreed with the network owner? Is the signature version the one you deployed? Is the configuration synchronized, with no unexplained pending changes? And are there any new critical faults?
+
+Nine out of ten shift handovers that go wrong go wrong because one of those answers was assumed rather than checked. The workbook gives each answer a status word. OK, watch, action, or not checked. Status is written in words, not only in colour, so it reads correctly with a screen reader and prints correctly in black and white.
+
+Next, the command line reference. It lists the commands you will actually type, with the role that is allowed to run each one, and the fields in the output that matter. Three commands do most of the work. Status shows system health, trust, channel state and the signature version that is really loaded. Show confirms the sensor identity, its addresses, and the Manager port numbers. Check manager connectivity separates a trust problem from a network problem from a channel problem. Those three separate answers are the difference between fixing the right thing and rebooting until the symptom moves.
+
+The reference also marks the commands that are disruptive. Disconnecting the alert and packet log channels, rebooting the sensor, and deinstalling it are not health checks. Each one interrupts inspection or connectivity, and each one needs an approved change, a named approver, and a test that proves the service came back.
+
+Third, the GUI navigation reference. It maps the pages an operator needs, from the attack log and threat explorer to policy, exceptions, device deployment and database backup, and it notes which role can open each one. If a button is missing, the reference tells you where to look first. It is usually the role, or the admin domain, not the browser.
+
+Fourth, five troubleshooting scenarios. A disconnected sensor, a failed signature deployment, a false positive, a port that is down, and an unexpected bypass. Each scenario follows the same shape. Collect read only evidence first. Choose the least disruptive action that could work. Get approval for anything disruptive. Define the stop condition before you start, so you know when to escalate instead of improvising. Then validate both the service and the inspection, because a sensor that passes traffic without inspecting it is not a success.
+
+Fifth, synthetic data. The sample policy and event files use documentation address ranges and invented signature identifiers, so you can build and test your own review process without touching production data.
+
+Now the limits, stated plainly. Everything here is documentation verified, not lab tested. No procedure in this kit was executed against a live Manager or sensor while it was written. Menu labels and status strings change between releases, so check the label on your own screen before you act. And this is an independent resource. It is not affiliated with, sponsored by, or endorsed by Trellix.
+
+If you want the full method, the paid toolkit adds thirty standard operating procedures, twenty documented troubleshooting cases with decision trees, an offline policy inspector that never uploads your data, a policy comparison tool, and editable change, incident and root cause templates. The free kit is enough to run a better shift today. The toolkit is what you reach for when the shift goes wrong.
