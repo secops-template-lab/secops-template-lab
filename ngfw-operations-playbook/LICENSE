@@ -1,0 +1,47 @@
+# NGFW Operations Starter Kit — License and Terms
+
+**Brand:** SecOps Template Lab
+**Product:** NGFW Operations Starter Kit (free edition)
+**Version:** 1.0 (December 2026)
+**Language:** English (en-US)
+
+## 1. What you may do
+
+- Use this kit inside your own organisation, for evaluation, training and internal operational work.
+- Copy and adapt the templates and checklists for use inside that organisation.
+- Share the unmodified kit with a colleague inside the same organisation.
+- Reference the kit in internal documentation, with attribution to SecOps Template Lab.
+
+## 2. What you may not do
+
+- Sell, resell, sublicense, rent or bundle this kit, in whole or in substantial part, with a product or service.
+- Publish the kit, or a derivative of it, as a free or paid download on any platform.
+- Remove or alter the copyright notice, the disclaimer or the synthetic-data labelling.
+- Present the kit as official documentation, or state or imply affiliation with, sponsorship by or endorsement by Palo Alto Networks.
+- Use the kit to provide paid training or consulting without written permission.
+
+## 3. Attribution
+
+If you quote material from this kit in internal documentation, cite it as: *SecOps Template Lab, NGFW Operations Starter Kit v1.0 (2026)*.
+
+## 4. No warranty, no liability
+
+The kit is provided "as is", without warranty of any kind, express or implied, including but not limited to fitness for a particular purpose. Every procedure is documentation-verified and not independently lab-tested. You are responsible for validating anything you apply to a production system.
+
+To the maximum extent permitted by law, the author is not liable for any direct, indirect, incidental, special or consequential damages, or for any loss of service, data, revenue or reputation, arising from the use of or inability to use this kit.
+
+## 5. Independent work
+
+This is an independently developed educational and operational reference. It is not affiliated with, sponsored by, or endorsed by Palo Alto Networks. Palo Alto Networks, PAN-OS, Panorama, GlobalProtect and related marks are trademarks of their respective owners and are used here only for accurate descriptive identification.
+
+## 6. Data
+
+All examples are synthetic. Addresses use documentation ranges; organisations, hosts and users are fictional. No customer, employer or third-party data is included, and no personal data of any individual is contained in this kit.
+
+## 7. Updates
+
+The free kit may be updated without notice. The current version number appears on every file header. There is no support commitment for the free edition.
+
+## 8. Contact
+
+For licensing questions, corrections or permission requests, contact the publisher through the product page where you obtained this kit.
