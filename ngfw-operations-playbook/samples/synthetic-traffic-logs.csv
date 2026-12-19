@@ -1,0 +1,21 @@
+receive_time,serial,vsys,src,dst,src_zone,dst_zone,application,protocol,dst_port,rule,action,session_id,bytes_sent,bytes_received,packets_sent,packets_received,nat_src,nat_dst,session_end_reason,user,data_classification
+2026-12-15 08:00:04,0000000000000001,vsys1,192.0.2.141,198.51.100.67,dmz,untrust,web-browsing,tcp,80,allow-mail-gateway,allow,80000,538009,345567,448,287,203.0.113.11,,tcp-fin,unknown,synthetic
+2026-12-15 08:02:37,0000000000000001,vsys1,192.0.2.207,198.51.100.193,trust,untrust,ping,icmp,0,allow-web-proxy,allow,80001,260760,200923,217,167,203.0.113.10,,resources-unavailable,l.moreau,synthetic
+2026-12-15 08:04:44,0000000000000001,vsys1,192.0.2.249,198.51.100.147,guest,untrust,ssh,tcp,22,allow-guest-internet,allow,80002,155952,74371,129,61,203.0.113.10,,threat-detected,a.reed,synthetic
+2026-12-15 08:06:26,0000000000000001,vsys1,192.0.2.143,198.51.100.244,trust,dmz,ms-sql-db,tcp,1433,allow-erp,allow,80003,409091,302067,340,251,,192.0.2.51,aged-out,unknown,synthetic
+2026-12-15 08:08:42,0000000000000001,vsys1,192.0.2.124,198.51.100.175,trust,dmz,ping,icmp,0,allow-erp,allow,80004,248894,20576,207,17,,192.0.2.51,tcp-rst-from-server,a.reed,synthetic
+2026-12-15 08:10:19,0000000000000001,vsys1,192.0.2.243,198.51.100.119,trust,untrust,dns-base,udp,53,allow-web-proxy,allow,80005,284361,138003,236,115,203.0.113.10,,tcp-rst-from-server,unknown,synthetic
+2026-12-15 08:12:28,0000000000000001,vsys1,192.0.2.73,198.51.100.92,trust,untrust,imap,tcp,143,allow-web-proxy,allow,80006,62153,39177,51,32,203.0.113.12,,tcp-rst-from-client,m.okafor,synthetic
+2026-12-15 08:14:33,0000000000000001,vsys1,192.0.2.114,198.51.100.112,trust,dmz,ms-sql-db,tcp,1433,allow-erp,allow,80007,477882,476688,398,397,203.0.113.12,192.0.2.50,resources-unavailable,unknown,synthetic
+2026-12-15 08:16:42,0000000000000001,vsys1,192.0.2.53,198.51.100.56,dmz,untrust,ping,icmp,0,allow-mail-gateway,allow,80008,184143,1702,153,1,,,resources-unavailable,a.reed,synthetic
+2026-12-15 08:18:24,0000000000000001,vsys1,192.0.2.227,198.51.100.39,trust,dmz,ssh,tcp,22,allow-erp,allow,80009,407535,388095,339,323,,,aged-out,a.reed,synthetic
+2026-12-15 08:20:33,0000000000000001,vsys1,192.0.2.89,198.51.100.52,vpn,dmz,smtp,tcp,25,allow-vpn-dmz,allow,80010,277060,202152,230,168,,,resources-unavailable,s.ivanov,synthetic
+2026-12-15 08:22:02,0000000000000001,vsys1,192.0.2.69,198.51.100.222,dmz,untrust,ssh,tcp,22,allow-mail-gateway,allow,80011,549928,184907,458,154,203.0.113.10,,aged-out,unknown,synthetic
+2026-12-15 08:24:53,0000000000000001,vsys1,192.0.2.17,198.51.100.224,guest,untrust,ssh,tcp,22,allow-guest-internet,allow,80012,828,723,0,0,203.0.113.12,,tcp-rst-from-server,unknown,synthetic
+2026-12-15 08:26:11,0000000000000001,vsys1,192.0.2.76,198.51.100.31,dmz,untrust,ms-rdp,tcp,3389,allow-mail-gateway,allow,80013,345667,279386,288,232,203.0.113.10,,threat-detected,d.kim,synthetic
+2026-12-15 08:28:21,0000000000000001,vsys1,192.0.2.99,198.51.100.233,dmz,untrust,incomplete,tcp,443,allow-mail-gateway,allow,80014,762045,375478,635,312,,,tcp-rst-from-client,unknown,synthetic
+2026-12-15 08:30:54,0000000000000001,vsys1,192.0.2.156,198.51.100.192,vpn,dmz,web-browsing,tcp,80,deny-rfc1918-inbound,drop,80015,0,0,0,0,,,policy-deny,unknown,synthetic
+2026-12-15 08:32:10,0000000000000001,vsys1,192.0.2.17,198.51.100.22,trust,dmz,ssl,tcp,443,allow-erp,allow,80016,829700,576073,691,480,203.0.113.10,,threat-detected,m.okafor,synthetic
+2026-12-15 08:34:04,0000000000000001,vsys1,192.0.2.44,198.51.100.95,trust,dmz,smtp,tcp,25,allow-erp,allow,80017,343978,151937,286,126,,192.0.2.51,aged-out,l.moreau,synthetic
+2026-12-15 08:36:37,0000000000000001,vsys1,192.0.2.79,198.51.100.102,vpn,dmz,ms-rdp,tcp,3389,allow-vpn-dmz,allow,80018,685782,578591,571,482,203.0.113.11,192.0.2.50,resources-unavailable,s.ivanov,synthetic
+2026-12-15 08:38:08,0000000000000001,vsys1,192.0.2.75,198.51.100.67,vpn,dmz,imap,tcp,143,allow-vpn-dmz,allow,80019,696886,163328,580,136,203.0.113.10,,tcp-rst-from-server,a.reed,synthetic
