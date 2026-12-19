@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trellix IPS Sensor CLI Quick Reference</title>
+<style>
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;line-height:1.6;color:#1a1a1a;background:#fff}
+.skip{position:absolute;left:8px;top:-48px;background:#0b2545;color:#fff;padding:.6rem 1rem;border-radius:6px}
+.skip:focus{top:8px}
+header{background:#0b2545;color:#fff;padding:1.4rem 1.2rem}
+header p{margin:0;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:#bcd2e6}
+header h1{margin:.3rem 0 0;font-size:1.45rem}
+main{max-width:52rem;margin:0 auto;padding:1.4rem 1.2rem 4rem}
+h2{color:#0b2545;font-size:1.3rem;margin-top:2rem;scroll-margin-top:1rem}
+h3{color:#0b2545;font-size:1.05rem}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#f4f7f9;padding:.05rem .25rem;border-radius:3px;font-size:.92em}
+pre{background:#f4f7f9;border:1px solid #c3ccd6;border-radius:6px;padding:.8rem 1rem;overflow-x:auto}
+pre code{background:none;padding:0}
+.table-wrap{overflow-x:auto;border:1px solid #c3ccd6;border-radius:6px;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border-bottom:1px solid #dde4ea;padding:.4rem .55rem;text-align:left;vertical-align:top}
+thead th{background:#eaf1f3;color:#0b2545}
+ul{padding-left:1.3rem}
+.num{margin-left:0}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
+@media print{header{background:#fff;color:#000;border-bottom:2px solid #000}header p{color:#000}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header><p>SecOps Template Lab</p><h1>Trellix IPS Sensor CLI Quick Reference</h1></header>
+<main id="main" tabindex="-1">
+<h2>Trellix IPS Sensor CLI Quick Reference</h2>
+<p>Verified command syntax for the NS-series Sensor command line, with the role that may run it, the output fields that matter and the next step when a field looks wrong. Documentation-verified for the 11.1.x line; not lab-tested.</p>
+<h3>How to use this card</h3>
+<ul>
+<li>Type `commands` for the full list available to your role, and `?` for help on any command.</li>
+<li>The prompt looks like `intruShell@<sensor-name>` on many builds; do not read the prompt as a version indicator.</li>
+<li>Commands marked DISRUPTIVE interrupt inspection, connectivity or both. They need an approved change, a named approver and a validation test.</li>
+</ul>
+<div class='table-wrap'><table><thead>
+<tr><th scope='col'>Class</th><th scope='col'>Meaning</th><th scope='col'>Who approves</th></tr></thead><tbody>
+<tr><td>READ_ONLY</td><td>Shows state, changes nothing</td><td>No approval needed</td></tr>
+<tr><td>DIAGNOSTIC</td><td>Runs a check that may add load</td><td>Team lead for production</td></tr>
+<tr><td>CHANGE</td><td>Alters configuration, reversible</td><td>Change record</td></tr>
+<tr><td>DISRUPTIVE</td><td>Interrupts channels, software or connectivity</td><td>Change approval plus business validation</td></tr>
+</tbody></table></div>
+<h3>Identity and configuration</h3>
+<pre><code>
+show
+</code></pre>
+<p>Prints sensor info, network config and Manager config. Read: System Name, System Uptime, System Type, Software Version, Hardware Version, MGMT port link status, IP address, netmask, default gateway, Manager IP and the channel ports.</p>
+<div class='table-wrap'><table><thead>
+<tr><th scope='col'>Field</th><th scope='col'>Normal</th><th scope='col'>Investigate when</th></tr></thead><tbody>
+<tr><td>MGMT port Link Status</td><td>link up</td><td>link down: cabling, switch port, optics</td></tr>
+<tr><td>Software Version</td><td>the version you deployed</td><td>unexpected version: interrupted upgrade</td></tr>
+<tr><td>Manager IP addr</td><td>the current Manager</td><td>an old or decommissioned Manager address</td></tr>
+<tr><td>Install / Alert / Logging TCP Port</td><td>8501 / 8502 / 8503, or 8506 / 8507 / 8508 with CA-signed certificates</td><td>a port that does not match the certificate model in use</td></tr>
+</tbody></table></div>
+<p>Related: <code>show mgmtcfg</code>, <code>show mgmtport</code>, <code>show sbcfg</code>, <code>show doscfg</code> (DIAGNOSTIC, named in the vendor Sensor-Manager connectivity case).</p>
+<h3>Health</h3>
+<pre><code>
+status
+</code></pre>
+<p>Prints system status, signature status, Manager communications, alert counters and, on newer builds, FIPS and SSH/console access state.</p>
+<div class='table-wrap'><table><thead>
+<tr><th scope='col'>Field</th><th scope='col'>Normal</th><th scope='col'>Next step if not</th></tr></thead><tbody>
+<tr><td>System Initialized</td><td>yes</td><td>Wait for initialization; if it persists, `show sensor health`</td></tr>
+<tr><td>System Health Status</td><td>good</td><td>`show sensor health` for the failing component</td></tr>
+<tr><td>Layer 2 Status</td><td>normal (IDS/IPS)</td><td>Check port mode and bypass state</td></tr>
+<tr><td>Installation Status</td><td>completed</td><td>Stuck "opening channel" means trust or network, not policy</td></tr>
+<tr><td>Signature Version</td><td>the version deployed from the Manager</td><td>Signature deployment case</td></tr>
+<tr><td>Trust Established</td><td>yes</td><td>Shared secret or certificate mismatch</td></tr>
+<tr><td>Alert / Log / Authentication Channel</td><td>up</td><td>`checkmanagerconnectivity`</td></tr>
+<tr><td>Last Error</td><td>empty</td><td>Read it literally: key mismatch is not a network fault</td></tr>
+</tbody></table></div>
+<pre><code>
+show sensor health
+</code></pre>
+<p>Per-component health strings. One bad component narrows the case; several bad just after a reboot usually means the Sensor is still initializing.</p>
+<pre><code>
+checkmanagerconnectivity
+</code></pre>
+<p>Three blocks: trust, IP connection plus channel states, and Manager port reachability (install/alert/logging ports OPEN). Use it to separate trust problems from network problems.</p>
+<h3>Events and interfaces</h3>
+<pre><code>
+show eventlog 20
+show eventlog all
+show netstat
+show intf &lt;interface&gt;
+</code></pre>
+<ul>
+<li>`show eventlog` shows timestamped Sensor events, for example link state changes. It is the fastest proof that a port flapped at the same moment the throughput dropped.</li>
+<li>`show netstat` shows the management-port socket table. Look for established sessions to the Manager on the expected ports, and for resets that suggest an intermediary idle timeout.</li>
+<li>`show intf` gives interface counters where the build provides it; confirm interface naming on your model.</li>
+</ul>
+<h3>Allow and block hash lists</h3>
+<pre><code>
+show ab stats
+</code></pre>
+<p>Shows the status of the allow/block hash list push. The Manager pushes changes about every five minutes; a manual signature push is not required.</p>
+<h3>Channels (DISRUPTIVE)</h3>
+<pre><code>
+disconnectalertandpktlogchannels
+reconnectalertandpktlogchannels
+</code></pre>
+<p>Documented vendor guidance for a channel that is down while ports are open. Run them as a pair, in a change window, only after the network path is proven healthy. A key mismatch is not a channel problem: fix the key first.</p>
+<h3>Trust and registration (CHANGE)</h3>
+<pre><code>
+set sensor name &lt;name&gt;
+set manager ip &lt;A.B.C.D&gt;
+set sensor ip &lt;A.B.C.D&gt; &lt;mask&gt;
+set sensor gateway &lt;A.B.C.D&gt;
+set sensor sharedsecretkey
+show
+</code></pre>
+<p>The name and the shared secret must match the Manager entry exactly. The secret is 8 to 25 ASCII characters and case-sensitive. Finish with <code>show</code> and then <code>status</code> (trust established).</p>
+<h3>Password and restart</h3>
+<pre><code>
+passwd
+reboot
+</code></pre>
+<p><code>passwd</code> is CHANGE. <code>reboot</code> is DISRUPTIVE: the Sensor leaves the datapath, the L2 link renegotiates and, depending on the peer devices, the interruption can last from seconds to more than a minute. A full reboot is mandatory after a software upgrade on NS-series Sensors when SSL decryption is enabled.</p>
+<h3>Deinstall (DISRUPTIVE, last resort)</h3>
+<pre><code>
+deinstall
+</code></pre>
+<p>Removes the Sensor's Manager relationship. Required in the documented database restore procedure for configuration tables, followed by <code>set sensor sharedsecretkey</code> to re-establish trust. Never a troubleshooting step.</p>
+<h3>Role availability (from the vendor role matrix)</h3>
+<div class='table-wrap'><table><thead>
+<tr><th scope='col'>Command</th><th scope='col'>Updater</th><th scope='col'>Maintainer</th><th scope='col'>ReadOnly</th><th scope='col'>ReadWrite</th><th scope='col'>Admin</th></tr></thead><tbody>
+<tr><td>commands</td><td>Y</td><td>Y</td><td>Y</td><td>Y</td><td>Y</td></tr>
+<tr><td>checkmanagerconnectivity</td><td>N</td><td>N</td><td>N</td><td>N</td><td>Y</td></tr>
+<tr><td>disconnectalertandpktlogchannels</td><td>N</td><td>Y</td><td>N</td><td>Y</td><td>Y</td></tr>
+<tr><td>reconnectalertandpktlogchannels</td><td>N</td><td>Y</td><td>N</td><td>Y</td><td>Y</td></tr>
+<tr><td>reboot</td><td>Y</td><td>Y</td><td>N</td><td>Y</td><td>Y</td></tr>
+</tbody></table></div>
+<h3>Ten-second triage</h3>
+<p class='num'>1. `status` — initialized, health, trust, channels, signature version.</p>
+<p class='num'>2. `show` — Manager IP and port model.</p>
+<p class='num'>3. `checkmanagerconnectivity` — trust versus network versus channel.</p>
+<p class='num'>4. `show sensor health` — which component.</p>
+<p class='num'>5. `show eventlog 20` — what happened, and when.</p>
+<p>Record each output with a timestamp before you change anything.</p>
+<h3>Sources</h3>
+<ul>
+<li>status, show, show sensor health, show eventlog, show netstat, checkmanagerconnectivity, Role and CLI command matrix, IPS CLI enhancements. Full URLs are in the Official Source Register (Appendix A of the playbook).</li>
+</ul>
+<p>Independent educational resource by SecOps Template Lab. Not affiliated with, sponsored by or endorsed by Trellix. Validate every command against your hardware, software version and licence before use.</p>
+</main>
+</body>
+</html>
