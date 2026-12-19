@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecOps IPS Policy and Attack Log Inspector</title>
+<meta name="description" content="Offline, client-side analyzer for Trellix IPS policy exports, policy comparisons and attack log exports. No uploads, no network requests.">
+<style>
+/* SecOps IPS Policy Inspector - styles */
+:root {
+  --navy: #0b2545;
+  --navy-mid: #16375c;
+  --teal: #0f6e78;
+  --teal-ink: #0b4f56;
+  --ink: #1a1a1a;
+  --muted: #4a5560;
+  --rule: #c3ccd6;
+  --paper: #ffffff;
+  --wash: #f4f7f9;
+  --wash-2: #eaf1f3;
+  --warn-bg: #fdf3dd;
+  --warn-ink: #6b4300;
+  --danger-bg: #fbe9e9;
+  --danger-ink: #7a1f1f;
+  --ok-bg: #e6f2ea;
+  --ok-ink: #1c5031;
+  --focus: #0b57d0;
+  --radius: 6px;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  z-index: 100;
+  background: var(--navy);
+  color: #fff;
+  padding: 0.7rem 1.1rem;
+  border-radius: var(--radius);
+  font-weight: 700;
+  text-decoration: none;
+  transition: top 120ms ease-in;
+}
+.skip-link:focus { top: 0.5rem; }
+
+.app-header {
+  background: var(--navy);
+  color: #fff;
+  padding: 1.6rem 1.25rem 1.3rem;
+}
+.app-header .brand {
+  margin: 0 0 0.35rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #bcd2e6;
+}
+.app-header h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.6rem;
+  line-height: 1.25;
+  max-width: 46rem;
+}
+.app-header p { margin: 0.25rem 0 0; max-width: 52rem; color: #dbe7f2; }
+.app-header .badge-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+.badge {
+  border: 1px solid #7d9bb8;
+  border-radius: 999px;
+  padding: 0.15rem 0.65rem;
+  font-size: 0.8rem;
+  color: #eaf3fa;
+}
+
+nav.sections { background: var(--wash); border-bottom: 1px solid var(--rule); padding: 0 0.75rem; }
+nav.sections ul {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 72rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+nav.sections button {
+  appearance: none;
+  border: 1px solid transparent;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--navy);
+  font: inherit;
+  font-weight: 600;
+  padding: 0.85rem 1rem 0.7rem;
+  cursor: pointer;
+  border-radius: 4px 4px 0 0;
+}
+nav.sections button:hover { background: var(--wash-2); }
+nav.sections button[aria-selected="true"] {
+  background: var(--paper);
+  border-color: var(--rule);
+  border-bottom-color: var(--teal);
+  color: var(--teal-ink);
+}
+
+main { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+
+.panel[hidden] { display: none; }
+.panel > h2 { margin-top: 0; font-size: 1.3rem; color: var(--navy); }
+
+h2, h3, h4 { color: var(--navy); line-height: 1.3; }
+h3 { margin: 2rem 0 0.6rem; font-size: 1.08rem; }
+h4 { margin: 1.4rem 0 0.4rem; font-size: 0.98rem; }
+
+p, li { max-width: 60rem; }
+.lede { color: var(--muted); }
+
+fieldset {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem 1.15rem;
+  margin: 0 0 1.25rem;
+  background: var(--wash);
+}
+legend { font-weight: 700; color: var(--navy); padding: 0 0.4rem; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 0.9rem 1.2rem; align-items: flex-end; }
+.field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 11rem; }
+.field > label { font-weight: 600; font-size: 0.92rem; }
+.field .hint { font-size: 0.82rem; color: var(--muted); }
+
+input[type="text"], input[type="search"], select, textarea {
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #6b7a88;
+  border-radius: 4px;
+  padding: 0.45rem 0.55rem;
+  min-height: 2.5rem;
+}
+input[type="file"] { font: inherit; padding: 0.35rem; background: #fff; border: 1px dashed #6b7a88; border-radius: 4px; }
+textarea { width: 100%; min-height: 14rem; font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; font-size: 0.85rem; }
+
+button {
+  font: inherit;
+  font-weight: 600;
+  border-radius: 4px;
+  border: 1px solid var(--navy-mid);
+  background: var(--navy);
+  color: #fff;
+  padding: 0.5rem 0.95rem;
+  min-height: 2.5rem;
+  cursor: pointer;
+}
+button.secondary { background: #fff; color: var(--navy); border-color: #6b7a88; }
+button.secondary:hover { background: var(--wash-2); }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.drop-zone {
+  border: 2px dashed #93a4b3;
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem;
+  background: #fff;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.drop-zone.is-active { border-color: var(--teal); background: var(--wash-2); color: var(--navy); }
+
+.status {
+  border-left: 4px solid var(--teal);
+  background: var(--wash);
+  padding: 0.6rem 0.9rem;
+  margin: 0 0 1.2rem;
+  border-radius: 0 4px 4px 0;
+}
+.status[data-kind="error"] { border-left-color: var(--danger-ink); background: var(--danger-bg); color: var(--danger-ink); }
+.status[data-kind="ok"] { border-left-color: var(--ok-ink); background: var(--ok-bg); color: var(--ok-ink); }
+.status:empty { display: none; }
+
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
+.summary-grid li { border: 1px solid var(--rule); border-radius: var(--radius); padding: 0.7rem 0.85rem; background: #fff; }
+.summary-grid .k { display: block; font-size: 0.82rem; color: var(--muted); }
+.summary-grid .v { display: block; font-size: 1.35rem; font-weight: 700; color: var(--navy); }
+
+.table-wrap { border: 1px solid var(--rule); border-radius: var(--radius); overflow: auto; max-height: 32rem; background: #fff; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+caption { text-align: left; padding: 0.55rem 0.7rem; font-weight: 700; color: var(--navy); background: var(--wash); border-bottom: 1px solid var(--rule); }
+th, td { padding: 0.45rem 0.6rem; border-bottom: 1px solid #dde4ea; text-align: left; vertical-align: top; }
+thead th { background: var(--wash-2); color: var(--navy); position: sticky; top: 0; border-bottom: 2px solid #9fb0bf; font-size: 0.85rem; }
+tbody tr:nth-child(even) { background: #fafcfd; }
+th[scope="row"] { background: var(--wash); font-weight: 600; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.tag { display: inline-block; padding: 0.05rem 0.45rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; border: 1px solid; }
+.tag[data-tone="danger"] { background: var(--danger-bg); color: var(--danger-ink); border-color: #c98b8b; }
+.tag[data-tone="warn"] { background: var(--warn-bg); color: var(--warn-ink); border-color: #c7a25a; }
+.tag[data-tone="ok"] { background: var(--ok-bg); color: var(--ok-ink); border-color: #84ab93; }
+.tag[data-tone="neutral"] { background: var(--wash-2); color: var(--navy); border-color: #9fb0bf; }
+
+.bars { list-style: none; padding: 0; margin: 0.4rem 0 1rem; display: grid; gap: 0.35rem; }
+.bars li { display: grid; grid-template-columns: 11rem 1fr 4rem; gap: 0.6rem; align-items: center; font-size: 0.9rem; }
+.bars .bar { height: 0.85rem; background: var(--teal); border-radius: 999px; min-width: 2px; }
+.bars .label { color: var(--navy); font-weight: 600; overflow-wrap: anywhere; }
+.bars .value { text-align: right; font-variant-numeric: tabular-nums; }
+
+.pager { display: flex; gap: 0.6rem; align-items: center; margin-top: 0.7rem; flex-wrap: wrap; }
+.pager output { font-weight: 600; color: var(--navy); }
+
+details { border: 1px solid var(--rule); border-radius: var(--radius); padding: 0.5rem 0.9rem; background: var(--wash); margin: 0 0 1.1rem; }
+details summary { cursor: pointer; font-weight: 700; color: var(--navy); }
+details[open] summary { margin-bottom: 0.6rem; }
+
+.callout { border-left: 4px solid var(--teal); background: var(--wash); padding: 0.7rem 0.95rem; border-radius: 0 4px 4px 0; margin: 1rem 0; }
+.callout strong { color: var(--navy); }
+.callout.danger { border-left-color: var(--danger-ink); background: var(--danger-bg); }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+footer.app-footer { border-top: 1px solid var(--rule); margin-top: 3rem; padding: 1.4rem 1.25rem 2.5rem; color: var(--muted); font-size: 0.88rem; }
+footer.app-footer p { max-width: 60rem; margin: 0.35rem 0; }
+
+kbd { font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--wash-2); border: 1px solid #9fb0bf; border-bottom-width: 2px; border-radius: 4px; padding: 0 0.3rem; font-size: 0.85em; }
+
+@media (prefers-contrast: more) {
+  :root { --rule: #4a5560; --muted: #2b333a; }
+  .app-header { background: #05182e; }
+  th, td { border-bottom-color: #4a5560; }
+  thead th { border-bottom: 3px solid #05182e; }
+  .tag { border-width: 2px; }
+  button { border-width: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+@media (max-width: 46rem) {
+  .bars li { grid-template-columns: 8rem 1fr 3.5rem; }
+  nav.sections button { padding: 0.7rem 0.7rem 0.55rem; font-size: 0.92rem; }
+}
+
+@media print {
+  nav.sections, .controls, .pager, button, .skip-link, footer.app-footer { display: none !important; }
+  body { color: #000; font-size: 10.5pt; }
+  .app-header { background: #fff; color: #000; border-bottom: 2px solid #000; }
+  .app-header .brand, .app-header p, .badge { color: #000; }
+  .table-wrap { max-height: none; overflow: visible; border: 1px solid #000; }
+  thead th { position: static; background: #eee; color: #000; }
+  .panel[hidden] { display: none !important; }
+  a[href]::after { content: ""; }
+}
+
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="app-header">
+  <p class="brand">SecOps Template Lab</p>
+  <h1>SecOps IPS Policy Inspector, free demo</h1>
+  <p>This free demo runs the same analyzer on bundled synthetic data so you can see how the review queue works. File loading and export are part of the paid toolkit.</p>
+  <div class="badge-row">
+    <span class="badge">No upload</span>
+    <span class="badge">No network requests</span>
+    <span class="badge">No telemetry</span>
+    <span class="badge">Keyboard and screen reader support</span>
+  </div>
+</header>
+
+<nav class="sections" aria-label="Inspector sections">
+  <ul role="tablist" aria-label="Inspector sections">
+    <li role="presentation"><button role="tab" id="tab-policy" aria-controls="panel-policy" aria-selected="true" tabindex="0">Policy analyzer</button></li>
+    <li role="presentation"><button role="tab" id="tab-compare" aria-controls="panel-compare" aria-selected="false" tabindex="-1">Policy comparison</button></li>
+    <li role="presentation"><button role="tab" id="tab-events" aria-controls="panel-events" aria-selected="false" tabindex="-1">Attack log analyzer</button></li>
+    <li role="presentation"><button role="tab" id="tab-help" aria-controls="panel-help" aria-selected="false" tabindex="-1">Help and limits</button></li>
+  </ul>
+</nav>
+
+<main id="main" tabindex="-1">
+  <p class="status" id="liteNote">Free demo build: file inputs and CSV export are disabled. Use the synthetic demo buttons.</p>
+  <p class="status" id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+
+  <section class="panel" id="panel-policy" role="tabpanel" aria-labelledby="tab-policy" tabindex="0">
+    <h2>Policy analyzer</h2>
+    <p class="lede">Load a policy export (CSV or a CSV-compatible file) to see severity, response and state distribution, and to build a review queue you can work through and export. A policy export describes what is configured. It does not describe what happened on the network.</p>
+
+    <fieldset>
+      <legend>Step 1. Load a policy export</legend>
+      <div class="controls">
+        <div class="field">
+          <label for="policyFile">Policy file</label>
+          <input type="file" disabled id="policyFile" accept=".csv,.txt,.tsv,.xls" aria-describedby="policyFileHint">
+          <span class="hint" id="policyFileHint">Up to 25 MB. Nothing leaves this computer.</span>
+        </div>
+        <div class="field">
+          <label for="policyEncoding">Text encoding</label>
+          <select id="policyEncoding">
+            <option value="auto" selected>Detect automatically</option>
+            <option value="utf-8">UTF-8</option>
+            <option value="windows-1252">Windows-1252</option>
+            <option value="utf-16le">UTF-16 LE</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="policyDelimiter">Delimiter</label>
+          <select id="policyDelimiter">
+            <option value="auto" selected>Detect automatically</option>
+            <option value=",">Comma</option>
+            <option value=";">Semicolon</option>
+            <option value="&#9;">Tab</option>
+            <option value="|">Pipe</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="policyHeader"><input type="checkbox" id="policyHeader" checked> First row contains column names</label>
+        </div>
+        <div class="field">
+          <label for="demoPolicy" class="visually-hidden">Load synthetic demo data</label>
+          <button type="button" class="secondary" id="demoPolicy">Load synthetic demo data</button>
+        </div>
+        <div class="field">
+          <label for="clearPolicy" class="visually-hidden">Clear loaded policy data</label>
+          <button type="button" class="secondary" id="clearPolicy">Clear data</button>
+        </div>
+      </div>
+      <p class="drop-zone" id="policyDrop">You can also drop a CSV file onto this page. The file is read in memory and is never stored.</p>
+    </fieldset>
+
+    <details id="mappingDetails">
+      <summary>Step 2. Column mapping</summary>
+      <p>Columns are matched by name where possible. Change any mapping that is wrong, then apply it. Fields left as "Not mapped" are reported as missing information rather than guessed.</p>
+      <div id="mappingGrid" class="controls"></div>
+      <p><button type="button" id="applyMapping">Apply mapping</button></p>
+    </details>
+
+    <fieldset>
+      <legend>Step 3. Review rules</legend>
+      <p>These rules decide which records enter the review queue. They are the toolkit's defaults, not vendor policy.</p>
+      <div class="controls">
+        <div class="field">
+          <label for="ruleMinSeverity">Alert-only review threshold</label>
+          <select id="ruleMinSeverity">
+            <option value="Critical">Critical only</option>
+            <option value="High" selected>High and above</option>
+            <option value="Medium">Medium and above</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ruleCapture"><input type="checkbox" id="ruleCapture"> Flag high-severity records without packet capture</label>
+        </div>
+        <div class="field">
+          <label for="ruleCve"><input type="checkbox" id="ruleCve"> Flag high-severity records without a CVE</label>
+        </div>
+      </div>
+    </fieldset>
+
+    <div id="policyResults" hidden>
+      <h3 id="policySummaryHeading">Summary</h3>
+      <ul class="summary-grid" id="policySummary" aria-labelledby="policySummaryHeading"></ul>
+
+      <h3 id="policyDistHeading">Distribution</h3>
+      <div class="grid-two">
+        <div>
+          <h4>Severity</h4>
+          <ul class="bars" id="severityBars" aria-hidden="true"></ul>
+          <div class="table-wrap"><table id="severityTable"><caption>Records by severity (data table for the chart above)</caption><thead><tr><th scope="col">Severity</th><th scope="col" class="num">Records</th><th scope="col" class="num">Share</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div>
+          <h4>Sensor response</h4>
+          <ul class="bars" id="responseBars" aria-hidden="true"></ul>
+          <div class="table-wrap"><table id="responseTable"><caption>Records by response (data table for the chart above)</caption><thead><tr><th scope="col">Response</th><th scope="col" class="num">Records</th><th scope="col" class="num">Share</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <h3 id="reviewHeading">Review queue</h3>
+      <p>Each row carries one review label and the reasons behind it. Labels describe the state of the review, not the risk of the world. Change a label only after you have evidence.</p>
+      <div class="controls" role="group" aria-label="Filter the review queue">
+        <div class="field">
+          <label for="reviewSearch">Search</label>
+          <input type="search" id="reviewSearch" placeholder="Name, signature ID, category">
+        </div>
+        <div class="field">
+          <label for="reviewSeverity">Severity</label>
+          <select id="reviewSeverity"><option value="">All severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option>Info</option><option>Unknown</option></select>
+        </div>
+        <div class="field">
+          <label for="reviewLabel">Review label</label>
+          <select id="reviewLabel"><option value="">All labels</option><option>REVIEW_REQUIRED</option><option>MISSING_INFORMATION</option><option>VERIFIED</option></select>
+        </div>
+        <div class="field">
+          <label for="reviewRows">Rows per page</label>
+          <select id="reviewRows"><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option></select>
+        </div>
+      </div>
+      <div class="table-wrap"><table id="reviewTable"><caption id="reviewCaption">Review queue</caption><thead><tr><th scope="col">Row</th><th scope="col">Signature ID</th><th scope="col">Name</th><th scope="col">Severity</th><th scope="col">Response</th><th scope="col">State</th><th scope="col">Label</th><th scope="col">Reasons</th></tr></thead><tbody></tbody></table></div>
+      <div class="pager">
+        <button type="button" class="secondary" id="reviewPrev">Previous page</button>
+        <button type="button" class="secondary" id="reviewNext">Next page</button>
+        <output id="reviewPageInfo" aria-live="off">No rows</output>
+      </div>
+
+      <h3>Export and print</h3>
+      <div class="controls">
+        <div class="field"><button type="button" id="exportReview" disabled>Export review queue as CSV</button></div>
+        <div class="field"><button type="button" class="secondary" id="exportNormalized" disabled>Export normalized records as CSV</button></div>
+        <div class="field"><button type="button" class="secondary" id="printReport">Print or save as PDF</button></div>
+      </div>
+      <p class="callout" id="exportNote">Exports protect against spreadsheet formula injection: any cell starting with =, +, -, or @ is prefixed with an apostrophe. Your audit trail stays text.</p>
+
+      <h3 id="recordsHeading">Loaded records (first 200)</h3>
+      <div class="table-wrap"><table id="recordsTable"><caption id="recordsCaption">Policy records as loaded</caption><thead></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" tabindex="0" hidden>
+    <h2>Policy comparison</h2>
+    <p class="lede">Compare a baseline export with a current export. Added, removed and modified records are listed separately. Records that cannot be matched by a stable identifier are listed as unmatched instead of being merged silently.</p>
+
+    <fieldset>
+      <legend>Load two policy exports</legend>
+      <div class="controls">
+        <div class="field">
+          <label for="baseFile">Baseline export</label>
+          <input type="file" disabled id="baseFile" accept=".csv,.txt,.tsv">
+        </div>
+        <div class="field">
+          <label for="curFile">Current export</label>
+          <input type="file" disabled id="curFile" accept=".csv,.txt,.tsv">
+        </div>
+        <div class="field">
+          <label for="diffStrategy">Matching key</label>
+          <select id="diffStrategy">
+            <option value="signature" selected>Signature ID when present, else composite</option>
+            <option value="composite">Composite (name + direction + category)</option>
+          </select>
+        </div>
+        <div class="field"><button type="button" id="runDiff">Compare files</button></div>
+        <div class="field"><button type="button" class="secondary" id="demoDiff">Load synthetic demo comparison</button></div>
+      </div>
+    </fieldset>
+
+    <div id="diffResults" hidden>
+      <h3 id="diffSummaryHeading">Change summary</h3>
+      <ul class="summary-grid" id="diffSummary" aria-labelledby="diffSummaryHeading"></ul>
+
+      <div class="controls">
+        <div class="field"><button type="button" id="exportDiff" disabled>Export change list as CSV</button></div>
+      </div>
+
+      <h3>Modified records</h3>
+      <div class="table-wrap"><table id="diffModifiedTable"><caption>Records present in both exports with changed attributes</caption><thead><tr><th scope="col">Signature ID</th><th scope="col">Name</th><th scope="col">Field</th><th scope="col">Baseline</th><th scope="col">Current</th><th scope="col">Match</th></tr></thead><tbody></tbody></table></div>
+
+      <h3>Added records</h3>
+      <div class="table-wrap"><table id="diffAddedTable"><caption>Records only in the current export</caption><thead><tr><th scope="col">Signature ID</th><th scope="col">Name</th><th scope="col">Severity</th><th scope="col">Response</th><th scope="col">State</th></tr></thead><tbody></tbody></table></div>
+
+      <h3>Removed records</h3>
+      <div class="table-wrap"><table id="diffRemovedTable"><caption>Records only in the baseline export</caption><thead><tr><th scope="col">Signature ID</th><th scope="col">Name</th><th scope="col">Severity</th><th scope="col">Response</th><th scope="col">State</th></tr></thead><tbody></tbody></table></div>
+
+      <h3>Unmatched or ambiguous records</h3>
+      <p>These rows had no usable key, or duplicated a key in the same file. They are shown for manual review and were not merged.</p>
+      <div class="table-wrap"><table id="diffUnmatchedTable"><caption>Records requiring manual matching</caption><thead><tr><th scope="col">Signature ID</th><th scope="col">Name</th><th scope="col">Severity</th><th scope="col">Response</th><th scope="col">Row</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-events" role="tabpanel" aria-labelledby="tab-events" tabindex="0" hidden>
+    <h2>Attack log analyzer</h2>
+    <p class="lede">Load an attack event export to see volume, top attacks, top sources and destinations, detection versus blocking and repeated events. Alert counts are not compromise counts; the report text below says which number is which.</p>
+
+    <fieldset>
+      <legend>Load an event export</legend>
+      <div class="controls">
+        <div class="field">
+          <label for="eventFile">Attack log file</label>
+          <input type="file" disabled id="eventFile" accept=".csv,.txt,.tsv">
+          <span class="hint">Up to 25 MB.</span>
+        </div>
+        <div class="field">
+          <label for="eventDelimiter">Delimiter</label>
+          <select id="eventDelimiter"><option value="auto" selected>Detect automatically</option><option value=",">Comma</option><option value=";">Semicolon</option><option value="&#9;">Tab</option></select>
+        </div>
+        <div class="field"><button type="button" class="secondary" id="demoEvents">Load synthetic demo events</button></div>
+        <div class="field"><button type="button" class="secondary" id="clearEvents">Clear data</button></div>
+      </div>
+    </fieldset>
+
+    <div id="eventResults" hidden>
+      <h3 id="eventSummaryHeading">Summary</h3>
+      <ul class="summary-grid" id="eventSummary" aria-labelledby="eventSummaryHeading"></ul>
+
+      <h3>Top attacks by attack instances</h3>
+      <div class="table-wrap"><table id="topAttackTable"><caption>Top attacks in the loaded export</caption><thead><tr><th scope="col">Attack</th><th scope="col">Signature ID</th><th scope="col" class="num">Alerts</th><th scope="col" class="num">Attack instances</th><th scope="col">Severity</th><th scope="col">Response</th></tr></thead><tbody></tbody></table></div>
+
+      <h3>Top sources and destinations</h3>
+      <div class="table-wrap"><table id="topSourceTable"><caption>Top source addresses</caption><thead><tr><th scope="col">Source address</th><th scope="col" class="num">Alerts</th><th scope="col" class="num">Attack instances</th></tr></thead><tbody></tbody></table></div>
+      <div class="table-wrap"><table id="topDestTable"><caption>Top destination addresses</caption><thead><tr><th scope="col">Destination address</th><th scope="col" class="num">Alerts</th><th scope="col" class="num">Attack instances</th></tr></thead><tbody></tbody></table></div>
+
+      <h3>Repeated events</h3>
+      <div class="table-wrap"><table id="repeatTable"><caption>Signature, source and destination combinations seen more than once</caption><thead><tr><th scope="col">Signature ID</th><th scope="col">Attack</th><th scope="col">Source</th><th scope="col">Destination</th><th scope="col" class="num">Alerts</th><th scope="col" class="num">Instances</th></tr></thead><tbody></tbody></table></div>
+
+      <h3>Potential false positive queue</h3>
+      <p>These signatures produced high alert volume. High volume alone does not make a false positive: validate with packet capture and application logs before creating any exception.</p>
+      <div class="table-wrap"><table id="fpTable"><caption>Signatures to validate</caption><thead><tr><th scope="col">Attack</th><th scope="col">Signature ID</th><th scope="col" class="num">Alerts</th><th scope="col" class="num">Instances</th><th scope="col">Why it is listed</th></tr></thead><tbody></tbody></table></div>
+
+      <h3>Draft daily summary</h3>
+      <div class="field">
+        <label for="eventReport">Generated summary text (editable)</label>
+        <textarea id="eventReport" readonly></textarea>
+      </div>
+      <div class="controls">
+        <div class="field"><button type="button" class="secondary" id="copyReport">Copy summary to clipboard</button></div>
+        <div class="field"><button type="button" id="exportEvents" disabled>Export normalized events as CSV</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-help" role="tabpanel" aria-labelledby="tab-help" tabindex="0" hidden>
+    <h2>Help, limits and accessibility</h2>
+
+    <h3>Keyboard use</h3>
+    <ul>
+      <li><kbd>Tab</kbd> moves between controls; the skip link appears first.</li>
+      <li><kbd>Left</kbd> and <kbd>Right</kbd> arrow keys move between section tabs; <kbd>Home</kbd> and <kbd>End</kbd> jump to the first and last tab.</li>
+      <li>Every table is reachable by keyboard through its scroll container and has a caption.</li>
+    </ul>
+
+    <h3>What the tool does not do</h3>
+    <ul>
+      <li>It does not connect to a Manager, a Sensor or any server. There is no network code in this page.</li>
+      <li>It does not store your data. Closing the tab discards it; there is no local storage and no cookie.</li>
+      <li>It does not decide risk for you. Review labels mark items for a human decision.</li>
+      <li>It does not replace the product. Policy and event definitions come from Trellix documentation for the release you run.</li>
+    </ul>
+
+    <h3>Data handling</h3>
+    <ul>
+      <li>Files are read with the browser File API and parsed in memory.</li>
+      <li>All rendering uses text nodes; cell content is never interpreted as HTML.</li>
+      <li>Exports prefix formula-leading characters so a spreadsheet cannot execute cell content.</li>
+      <li>Size and row limits: 25 MB and 200,000 rows per file. Larger exports should be split by time range.</li>
+    </ul>
+
+    <h3>Accessibility statement</h3>
+    <p>This application targets WCAG 2.2 level AA: semantic landmarks, a skip link, labelled controls, table headers with scope, status messages announced through a live region, visible focus, and status conveyed in text as well as colour. It has been checked structurally and with keyboard-only navigation; it has not been tested with a human screen reader user, and no formal conformance claim is made. If you find a barrier, report it with the control name and the assistive technology you used.</p>
+
+    <h3>Interpreting the review labels</h3>
+    <ul>
+      <li><strong>REVIEW_REQUIRED</strong> — something in the record contradicts a stated review rule (for example a high-severity signature that is alert-only).</li>
+      <li><strong>MISSING_INFORMATION</strong> — a field needed to review the record is empty or unrecognised.</li>
+      <li><strong>VERIFIED</strong> — the record matches the rule set you loaded; it still needs your sign-off.</li>
+      <li>APPROVED_EXCEPTION, EXPECTED_CONFIGURATION and NOT_APPLICABLE are available as manual labels in the review register inside the Excel toolkit.</li>
+    </ul>
+
+    <div class="callout danger">
+      <strong>Scope warning.</strong> This is an independent educational and operational tool. It is not affiliated with, sponsored by or endorsed by Trellix. Product names and trademarks belong to their respective owners. Validate every conclusion against your own hardware, software version, licence and operational requirements.
+    </div>
+  </section>
+</main>
+
+<footer class="app-footer">
+  <p>SecOps Template Lab | SecOps IPS Policy and Attack Log Inspector | Version 1.0</p>
+  <p>Independent educational and operational resource. Not affiliated with, sponsored by, or endorsed by Trellix. Product names and trademarks belong to their respective owners.</p>
+  <p>Documentation-verified behaviour; not independently lab-tested against a live Manager or Sensor. Synthetic data only in the demo.</p>
+</footer>
+
+<script type="text/plain" id="demoPolicyCsv">State,Name,Signature_ID,Direction,Severity,Priority,CVE,Microsoft,Snort_Engine,Attack_Category,Attack_Subcategory,Response,Capture_Packets,Manager_Actions
+Enabled,Web Server Cross-Site Scripting (synthetic 01),SYN-0001,Inbound,High,Medium,,No,No,Web Server,Cross-Site Scripting,Block,Post,
+Enabled,Web Client Suspicious Download (synthetic 02),SYN-0002,Inbound,High,High,,No,No,Web Client,Suspicious Download,Alert,Post,
+Disabled,Database SQL Injection (synthetic 03),SYN-0003,Inbound,High,Medium,,No,No,Database,SQL Injection,Alert,Pre,
+Disabled,Reconnaissance Network Scan (synthetic 04),SYN-0004,Outbound,Low,High,,No,No,Reconnaissance,Network Scan,Ignore,Post,
+Disabled,Denial of Service SYN Flood (synthetic 05),SYN-0005,Inbound,Critical,High,,No,No,Denial of Service,SYN Flood,Block,Pre,
+Enabled,Malware Callback Activity (synthetic 06),SYN-0006,Both,Low,Low,,No,No,Malware,Callback Activity,Ignore,,
+Enabled,Protocol Anomaly Malformed Packet (synthetic 07),SYN-0007,Inbound,Medium,High,,No,No,Protocol Anomaly,Malformed Packet,Block,Post,
+Enabled,Policy Violation Peer-to-Peer (synthetic 08),SYN-0008,Inbound,Medium,High,,No,No,Policy Violation,Peer-to-Peer,Block,Post,
+Enabled,Exploit Buffer Overflow (synthetic 09),SYN-0009,Inbound,High,Medium,,No,No,Exploit,Buffer Overflow,Alert,,
+Enabled,Web Server Command Injection (synthetic 10),SYN-0010,Inbound,High,High,,No,No,Web Server,Command Injection,Alert,Pre,
+Enabled,Web Server Cross-Site Scripting (synthetic 11),SYN-0011,Outbound,Medium,Low,,No,No,Web Server,Cross-Site Scripting,Block,Post,
+Enabled,Web Client Suspicious Download (synthetic 12),SYN-0012,Inbound,Low,Medium,,No,No,Web Client,Suspicious Download,Alert,,
+Enabled,Database SQL Injection (synthetic 13),SYN-0013,Inbound,Low,Low,CVE-2099-0191,No,No,Database,SQL Injection,Ignore,Post,
+Enabled,Reconnaissance Network Scan (synthetic 14),SYN-0014,Outbound,Medium,High,,No,No,Reconnaissance,Network Scan,Block,Pre,
+Enabled,Denial of Service SYN Flood (synthetic 15),SYN-0015,Inbound,Medium,Low,,No,No,Denial of Service,SYN Flood,Alert,Pre,
+Enabled,Malware Callback Activity (synthetic 16),SYN-0016,Inbound,Info,High,,No,No,Malware,Callback Activity,Ignore,,
+Enabled,Protocol Anomaly Malformed Packet (synthetic 17),SYN-0017,Inbound,High,Medium,,No,No,Protocol Anomaly,Malformed Packet,Block,,
+Enabled,Policy Violation Peer-to-Peer (synthetic 18),SYN-0018,Inbound,Medium,Medium,,No,No,Policy Violation,Peer-to-Peer,Alert,Post,
+Enabled,Exploit Buffer Overflow (synthetic 19),SYN-0019,Outbound,Medium,Medium,,No,No,Exploit,Buffer Overflow,Alert,Post,
+Enabled,Web Server Command Injection (synthetic 20),SYN-0020,Inbound,High,Low,,No,No,Web Server,Command Injection,Block,Pre,
+Enabled,Web Server Cross-Site Scripting (synthetic 21),SYN-0021,Both,Critical,Low,,No,No,Web Server,Cross-Site Scripting,Block,,
+Enabled,Web Client Suspicious Download (synthetic 22),SYN-0022,Inbound,Medium,Medium,,No,No,Web Client,Suspicious Download,Alert,Post,
+Enabled,Database SQL Injection (synthetic 23),SYN-0023,Outbound,Low,Medium,,No,No,Database,SQL Injection,Alert,Post,
+Enabled,Reconnaissance Network Scan (synthetic 24),SYN-0024,Outbound,Medium,High,,No,No,Reconnaissance,Network Scan,Block,Pre,
+Enabled,Denial of Service SYN Flood (synthetic 25),SYN-0025,Inbound,High,Medium,,No,No,Denial of Service,SYN Flood,Block,Post,
+Enabled,Malware Callback Activity (synthetic 26),SYN-0026,Inbound,High,Medium,CVE-2099-0282,No,No,Malware,Callback Activity,Block,Pre,
+Enabled,Protocol Anomaly Malformed Packet (synthetic 27),SYN-0027,Both,Medium,High,,No,No,Protocol Anomaly,Malformed Packet,Alert,,
+Enabled,Policy Violation Peer-to-Peer (synthetic 28),SYN-0028,Outbound,High,Medium,,No,No,Policy Violation,Peer-to-Peer,Block,,
+Enabled,Exploit Buffer Overflow (synthetic 29),SYN-0029,Inbound,High,Medium,,No,No,Exploit,Buffer Overflow,Alert,Post,
+Enabled,Web Server Command Injection (synthetic 30),SYN-0030,Both,High,High,,No,No,Web Server,Command Injection,Alert,Pre,
+Enabled,Web Server Cross-Site Scripting (synthetic 31),SYN-0031,Inbound,High,Low,,No,No,Web Server,Cross-Site Scripting,Block,Pre,
+Enabled,Web Client Suspicious Download (synthetic 32),SYN-0032,Outbound,High,Medium,,No,No,Web Client,Suspicious Download,Block,Post,
+Disabled,Database SQL Injection (synthetic 33),SYN-0033,Outbound,Info,Low,,No,No,Database,SQL Injection,Alert,Post,
+Enabled,Reconnaissance Network Scan (synthetic 34),SYN-0034,Outbound,High,Medium,,No,No,Reconnaissance,Network Scan,Block,Pre,
+Disabled,Denial of Service SYN Flood (synthetic 35),SYN-0035,Inbound,Medium,High,,No,No,Denial of Service,SYN Flood,Alert,Post,
+Enabled,Malware Callback Activity (synthetic 36),SYN-0036,Inbound,High,High,,No,No,Malware,Callback Activity,Alert,Post,
+Enabled,Protocol Anomaly Malformed Packet (synthetic 37),SYN-0037,Inbound,Info,Medium,,No,No,Protocol Anomaly,Malformed Packet,Alert,,
+Enabled,Policy Violation Peer-to-Peer (synthetic 38),SYN-0038,Inbound,Medium,High,,No,No,Policy Violation,Peer-to-Peer,Alert,,
+Enabled,Exploit Buffer Overflow (synthetic 39),SYN-0039,Inbound,High,Medium,CVE-2099-0373,No,No,Exploit,Buffer Overflow,Alert,Post,
+Enabled,Web Server Command Injection (synthetic 40),SYN-0040,Inbound,Low,Low,,No,No,Web Server,Command Injection,Block,,
+Enabled,Web Server Cross-Site Scripting (synthetic 41),SYN-0041,Inbound,Low,High,,No,No,Web Server,Cross-Site Scripting,Block,,
+Enabled,Web Client Suspicious Download (synthetic 42),SYN-0042,Inbound,Medium,High,,No,No,Web Client,Suspicious Download,Alert,Post,
+Disabled,Database SQL Injection (synthetic 43),SYN-0043,Both,Medium,High,,No,No,Database,SQL Injection,Alert,Post,
+Enabled,Reconnaissance Network Scan (synthetic 44),SYN-0044,Inbound,High,Medium,,No,No,Reconnaissance,Network Scan,Block,,
+Enabled,Denial of Service SYN Flood (synthetic 45),SYN-0045,Inbound,Info,High,,No,No,Denial of Service,SYN Flood,Ignore,Post,
+Enabled,Malware Callback Activity (synthetic 46),SYN-0046,Outbound,High,Medium,,No,No,Malware,Callback Activity,Block,Pre,
+Enabled,Protocol Anomaly Malformed Packet (synthetic 47),SYN-0047,Outbound,High,Medium,,No,No,Protocol Anomaly,Malformed Packet,Block,,
+Disabled,Policy Violation Peer-to-Peer (synthetic 48),SYN-0048,Inbound,High,Medium,,No,No,Policy Violation,Peer-to-Peer,Ignore,Pre,
+Enabled,Exploit Buffer Overflow (synthetic 49),SYN-0049,Inbound,High,Medium,,No,No,Exploit,Buffer Overflow,Block,Post,
+Disabled,Web Server Command Injection (synthetic 50),SYN-0050,Inbound,Info,High,,No,No,Web Server,Command Injection,Alert,Post,
+Enabled,Web Server Cross-Site Scripting (synthetic 51),SYN-0051,Inbound,Medium,Low,,No,No,Web Server,Cross-Site Scripting,Block,Post,
+Enabled,Web Client Suspicious Download (synthetic 52),SYN-0052,Inbound,Medium,Medium,CVE-2099-0464,No,No,Web Client,Suspicious Download,Alert,Post,
+Enabled,Database SQL Injection (synthetic 53),SYN-0053,Inbound,High,Medium,,No,No,Database,SQL Injection,Block,Post,
+Enabled,Reconnaissance Network Scan (synthetic 54),SYN-0054,Inbound,Medium,Medium,,No,No,Reconnaissance,Network Scan,Block,Pre,
+Disabled,Denial of Service SYN Flood (synthetic 55),SYN-0055,Inbound,Low,Low,,No,No,Denial of Service,SYN Flood,Alert,Post,
+Enabled,Malware Callback Activity (synthetic 56),SYN-0056,Outbound,Low,High,,No,No,Malware,Callback Activity,Block,Pre,
+Enabled,Protocol Anomaly Malformed Packet (synthetic 57),SYN-0057,Both,Medium,Medium,,No,No,Protocol Anomaly,Malformed Packet,Alert,Post,
+Enabled,Policy Violation Peer-to-Peer (synthetic 58),SYN-0058,Inbound,Medium,Low,,No,No,Policy Violation,Peer-to-Peer,Block,Post,
+Enabled,Exploit Buffer Overflow (synthetic 59),SYN-0059,Inbound,High,Medium,,No,No,Exploit,Buffer Overflow,Block,,
+Enabled,Web Server Command Injection (synthetic 60),SYN-0060,Outbound,Low,High,,No,No,Web Server,Command Injection,Alert,,
+Enabled,Web Server Cross-Site Scripting (synthetic 61),SYN-0061,Outbound,High,High,,No,No,Web Server,Cross-Site Scripting,Alert,,
+Enabled,Web Client Suspicious Download (synthetic 62),SYN-0062,Inbound,Medium,Low,,No,No,Web Client,Suspicious Download,Alert,Post,
+Disabled,Database SQL Injection (synthetic 63),SYN-0063,Inbound,High,Medium,,No,No,Database,SQL Injection,Ignore,Post,
+Disabled,Reconnaissance Network Scan (synthetic 64),SYN-0064,Inbound,Medium,Medium,,No,No,Reconnaissance,Network Scan,Block,Pre,
+Enabled,Denial of Service SYN Flood (synthetic 65),SYN-0065,Inbound,High,High,CVE-2099-0555,No,No,Denial of Service,SYN Flood,Block,Post,
+Enabled,Malware Callback Activity (synthetic 66),SYN-0066,Inbound,High,Medium,,No,No,Malware,Callback Activity,Block,,
+Enabled,Protocol Anomaly Malformed Packet (synthetic 67),SYN-0067,Inbound,Medium,Medium,,No,No,Protocol Anomaly,Malformed Packet,Ignore,Post,
+Disabled,Policy Violation Peer-to-Peer (synthetic 68),SYN-0068,Outbound,Low,Medium,,No,No,Policy Violation,Peer-to-Peer,Block,,
+Enabled,Exploit Buffer Overflow (synthetic 69),SYN-0069,Outbound,Medium,High,,No,No,Exploit,Buffer Overflow,Alert,Pre,
+Enabled,Web Server Command Injection (synthetic 70),SYN-0070,Inbound,Medium,Medium,,No,No,Web Server,Command Injection,Alert,Post,
+Disabled,Web Server Cross-Site Scripting (synthetic 71),SYN-0071,Inbound,High,Low,,No,No,Web Server,Cross-Site Scripting,Block,,
+Enabled,Web Client Suspicious Download (synthetic 72),SYN-0072,Outbound,High,High,,No,No,Web Client,Suspicious Download,Alert,,
+Disabled,Database SQL Injection (synthetic 73),SYN-0073,Inbound,Low,High,,No,No,Database,SQL Injection,Ignore,Post,
+Enabled,Reconnaissance Network Scan (synthetic 74),SYN-0074,Inbound,Low,Low,,No,No,Reconnaissance,Network Scan,Alert,Post,
+Disabled,Denial of Service SYN Flood (synthetic 75),SYN-0075,Inbound,Low,Medium,,No,No,Denial of Service,SYN Flood,Alert,,
+Disabled,Malware Callback Activity (synthetic 76),SYN-0076,Inbound,Critical,Medium,,No,No,Malware,Callback Activity,Block,Post,
+Enabled,Protocol Anomaly Malformed Packet (synthetic 77),SYN-0077,Outbound,High,Medium,,No,No,Protocol Anomaly,Malformed Packet,Block,,
+Enabled,Policy Violation Peer-to-Peer (synthetic 78),SYN-0078,Inbound,Low,Low,CVE-2099-0646,No,No,Policy Violation,Peer-to-Peer,Alert,Pre,
+Enabled,Exploit Buffer Overflow (synthetic 79),SYN-0079,Outbound,High,Medium,,No,No,Exploit,Buffer Overflow,Block,Pre,
+Enabled,Web Server Command Injection (synthetic 80),SYN-0080,Outbound,Low,High,,No,No,Web Server,Command Injection,Alert,Post,
+Enabled,Web Server Cross-Site Scripting (synthetic 81),SYN-0081,Inbound,Medium,Medium,,No,No,Web Server,Cross-Site Scripting,Alert,Post,
+Enabled,Web Client Suspicious Download (synthetic 82),SYN-0082,Inbound,Low,Medium,,No,No,Web Client,Suspicious Download,Ignore,Pre,
+Disabled,Database SQL Injection (synthetic 83),SYN-0083,Inbound,Critical,Low,,No,No,Database,SQL Injection,Block,,
+Enabled,Reconnaissance Network Scan (synthetic 84),SYN-0084,Both,High,High,,No,No,Reconnaissance,Network Scan,Alert,,
+Enabled,Denial of Service SYN Flood (synthetic 85),SYN-0085,Inbound,Medium,High,,No,No,Denial of Service,SYN Flood,Alert,Post,
+Enabled,Malware Callback Activity (synthetic 86),SYN-0086,Inbound,Low,Medium,,No,No,Malware,Callback Activity,Alert,,
+Enabled,Protocol Anomaly Malformed Packet (synthetic 87),SYN-0087,Inbound,Low,Medium,,No,No,Protocol Anomaly,Malformed Packet,Block,Post,
+Enabled,Policy Violation Peer-to-Peer (synthetic 88),SYN-0088,Inbound,High,Medium,,No,No,Policy Violation,Peer-to-Peer,Alert,Pre,
+Enabled,Exploit Buffer Overflow (synthetic 89),SYN-0089,Inbound,Medium,High,,No,No,Exploit,Buffer Overflow,Block,,
+Enabled,Web Server Command Injection (synthetic 90),SYN-0090,Inbound,Info,Medium,,No,No,Web Server,Command Injection,Alert,Post,
+Enabled,Web Server Cross-Site Scripting (synthetic 91),SYN-0091,Inbound,High,High,CVE-2099-0737,No,No,Web Server,Cross-Site Scripting,Block,,
+Enabled,Web Client Suspicious Download (synthetic 92),SYN-0092,Inbound,High,High,,No,No,Web Client,Suspicious Download,Block,Pre,
+Enabled,Database SQL Injection (synthetic 93),SYN-0093,Inbound,Medium,High,,No,No,Database,SQL Injection,Block,,
+Disabled,Reconnaissance Network Scan (synthetic 94),SYN-0094,Outbound,High,Medium,,No,No,Reconnaissance,Network Scan,Block,Post,
+Enabled,Denial of Service SYN Flood (synthetic 95),SYN-0095,Inbound,Low,High,,No,No,Denial of Service,SYN Flood,Alert,Post,
+Enabled,Malware Callback Activity (synthetic 96),SYN-0096,Outbound,Medium,Medium,,No,No,Malware,Callback Activity,Alert,Pre,
+Enabled,Protocol Anomaly Malformed Packet (synthetic 97),SYN-0097,Inbound,High,Medium,,No,No,Protocol Anomaly,Malformed Packet,Block,Post,
+Enabled,Policy Violation Peer-to-Peer (synthetic 98),SYN-0098,Inbound,Medium,Medium,,No,No,Policy Violation,Peer-to-Peer,Alert,,
+Enabled,Exploit Buffer Overflow (synthetic 99),SYN-0099,Inbound,High,High,,No,No,Exploit,Buffer Overflow,Block,,
+Enabled,Web Server Command Injection (synthetic 100),SYN-0100,Outbound,Critical,Medium,,No,No,Web Server,Command Injection,Block,Pre,
+</script>
+<script type="text/plain" id="demoEventCsv">Event_Time,Attack_Name,Signature_ID,Source_IP,Destination_IP,Source_Port,Destination_Port,Protocol,Direction,Severity,Response,Sensor,Interface,Event_Count,CVE,Acknowledgement_Status
+2026-11-17 08:00:00,HTTP Command Injection Attempt (synthetic 01),SYN-0001,198.51.100.20,203.0.113.5,1024,80,TCP,Outbound,Critical,Alert,NS-EDGE-01,G3/1,1,,Acknowledged
+2026-11-17 08:13:07,Suspicious Executable Download (synthetic 04),SYN-0004,192.0.2.15,203.0.113.8,1031,443,UDP,Inbound,High,Block,NS-EDGE-02,G3/2,1,,Unacknowledged
+2026-11-17 08:26:14,Malware Callback Pattern (synthetic 07),SYN-0007,192.0.2.20,203.0.113.11,1038,445,ICMP,Inbound,Medium,Block,NS-DMZ-01,G5/1,2,,Unacknowledged
+2026-11-17 09:39:21,Stack Buffer Overflow Attempt (synthetic 10),SYN-0010,192.0.2.25,203.0.113.14,1045,25,TCP,Inbound,Low,Alert,NS-EDGE-01,G5/2,3,,Unacknowledged
+2026-11-17 09:52:28,RDP Brute Force Pattern (synthetic 13),SYN-0013,192.0.2.30,203.0.113.17,1052,53,UDP,Outbound,Info,Block,NS-EDGE-02,G3/1,5,,Unacknowledged
+2026-11-17 09:05:35,Suspicious PowerShell Download (synthetic 16),SYN-0016,192.0.2.35,203.0.113.20,1059,80,ICMP,Inbound,Critical,Block,NS-DMZ-01,G3/2,8,,Acknowledged
+2026-11-17 10:18:42,SSH Brute Force Pattern (synthetic 19),SYN-0019,192.0.2.40,203.0.113.23,1066,443,TCP,Inbound,High,Alert,NS-EDGE-01,G5/1,21,,Unacknowledged
+2026-11-17 10:31:49,SQL Injection in URI (synthetic 02),SYN-0002,192.0.2.45,203.0.113.26,1073,445,UDP,Inbound,Medium,Block,NS-EDGE-02,G5/2,44,,Unacknowledged
+2026-11-17 10:44:56,TCP Port Scan Detected (synthetic 05),SYN-0005,192.0.2.50,203.0.113.29,1080,25,ICMP,Outbound,Low,Block,NS-DMZ-01,G3/1,1,,Unacknowledged
+2026-11-17 11:57:03,Malformed SMB Header (synthetic 08),SYN-0008,198.51.100.29,203.0.113.32,1087,53,TCP,Inbound,Info,Alert,NS-EDGE-01,G3/2,1,,Unacknowledged
+2026-11-17 11:10:10,DNS Tunnelling Pattern (synthetic 11),SYN-0011,192.0.2.60,203.0.113.35,1094,80,UDP,Inbound,Critical,Block,NS-EDGE-02,G5/1,2,,Acknowledged
+2026-11-17 12:23:17,Kerberos Ticket Anomaly (synthetic 14),SYN-0014,192.0.2.65,203.0.113.38,1101,443,ICMP,Inbound,High,Block,NS-DMZ-01,G5/2,3,,Unacknowledged
+2026-11-17 12:36:24,SMB Lateral Movement Pattern (synthetic 17),SYN-0017,192.0.2.70,203.0.113.41,1108,445,TCP,Outbound,Medium,Alert,NS-EDGE-01,G3/1,5,,Unacknowledged
+2026-11-17 12:49:31,Outbound C2 Beacon Pattern (synthetic 20),SYN-0020,192.0.2.75,203.0.113.44,1115,25,UDP,Inbound,Low,Block,NS-EDGE-02,G3/2,8,,Unacknowledged
+2026-11-17 13:02:38,Cross-Site Scripting in Form (synthetic 03),SYN-0003,192.0.2.80,203.0.113.47,1122,53,ICMP,Inbound,Info,Block,NS-DMZ-01,G5/1,21,,Unacknowledged
+2026-11-17 13:15:45,SYN Flood Threshold Exceeded (synthetic 06),SYN-0006,192.0.2.85,203.0.113.50,1129,80,TCP,Inbound,Critical,Alert,NS-EDGE-01,G5/2,44,,Acknowledged
+2026-11-17 13:28:52,Peer-to-Peer Client Detected (synthetic 09),SYN-0009,192.0.2.90,203.0.113.53,1136,443,UDP,Outbound,High,Block,NS-EDGE-02,G3/1,1,,Unacknowledged
+2026-11-17 14:41:59,SMTP Attachment With Macro (synthetic 12),SYN-0012,192.0.2.95,203.0.113.56,1143,445,ICMP,Inbound,Medium,Block,NS-DMZ-01,G3/2,1,,Unacknowledged
+2026-11-17 14:54:06,TLS Certificate Mismatch (synthetic 15),SYN-0015,198.51.100.38,203.0.113.59,1150,25,TCP,Inbound,Low,Alert,NS-EDGE-01,G5/1,2,,Unacknowledged
+2026-11-17 15:07:13,ICMP Tunnel Pattern (synthetic 18),SYN-0018,192.0.2.105,203.0.113.62,1157,53,UDP,Inbound,Info,Block,NS-EDGE-02,G5/2,3,,Unacknowledged
+2026-11-17 15:20:20,HTTP Command Injection Attempt (synthetic 01),SYN-0001,192.0.2.110,203.0.113.65,1164,80,ICMP,Outbound,Critical,Block,NS-DMZ-01,G3/1,5,,Acknowledged
+2026-11-17 15:33:27,Suspicious Executable Download (synthetic 04),SYN-0004,192.0.2.115,203.0.113.68,1171,443,TCP,Inbound,High,Alert,NS-EDGE-01,G3/2,8,,Unacknowledged
+2026-11-17 16:46:34,Malware Callback Pattern (synthetic 07),SYN-0007,192.0.2.120,203.0.113.71,1178,445,UDP,Inbound,Medium,Block,NS-EDGE-02,G5/1,21,,Unacknowledged
+2026-11-17 16:59:41,Stack Buffer Overflow Attempt (synthetic 10),SYN-0010,192.0.2.125,203.0.113.74,1185,25,ICMP,Inbound,Low,Block,NS-DMZ-01,G5/2,44,,Unacknowledged
+2026-11-17 16:12:48,RDP Brute Force Pattern (synthetic 13),SYN-0013,192.0.2.130,203.0.113.77,1192,53,TCP,Outbound,Info,Alert,NS-EDGE-01,G3/1,1,,Unacknowledged
+2026-11-17 17:25:55,Suspicious PowerShell Download (synthetic 16),SYN-0016,192.0.2.135,203.0.113.80,1199,80,UDP,Inbound,Critical,Block,NS-EDGE-02,G3/2,1,,Acknowledged
+2026-11-17 17:38:02,SSH Brute Force Pattern (synthetic 19),SYN-0019,192.0.2.140,203.0.113.83,1206,443,ICMP,Inbound,High,Block,NS-DMZ-01,G5/1,2,,Unacknowledged
+2026-11-17 17:51:09,SQL Injection in URI (synthetic 02),SYN-0002,198.51.100.47,203.0.113.86,1213,445,TCP,Inbound,Medium,Alert,NS-EDGE-01,G5/2,3,,Unacknowledged
+2026-11-17 18:04:16,TCP Port Scan Detected (synthetic 05),SYN-0005,192.0.2.150,203.0.113.89,1220,25,UDP,Outbound,Low,Block,NS-EDGE-02,G3/1,5,,Unacknowledged
+2026-11-17 18:17:23,Malformed SMB Header (synthetic 08),SYN-0008,192.0.2.155,203.0.113.92,1227,53,ICMP,Inbound,Info,Block,NS-DMZ-01,G3/2,8,,Unacknowledged
+2026-11-17 19:30:30,DNS Tunnelling Pattern (synthetic 11),SYN-0011,192.0.2.160,203.0.113.5,1234,80,TCP,Inbound,Critical,Alert,NS-EDGE-01,G5/1,21,,Acknowledged
+2026-11-17 19:43:37,Kerberos Ticket Anomaly (synthetic 14),SYN-0014,192.0.2.165,203.0.113.8,1241,443,UDP,Inbound,High,Block,NS-EDGE-02,G5/2,44,,Unacknowledged
+2026-11-17 19:56:44,SMB Lateral Movement Pattern (synthetic 17),SYN-0017,192.0.2.170,203.0.113.11,1248,445,ICMP,Outbound,Medium,Block,NS-DMZ-01,G3/1,1,,Unacknowledged
+2026-11-17 20:09:51,Outbound C2 Beacon Pattern (synthetic 20),SYN-0020,192.0.2.175,203.0.113.14,1255,25,TCP,Inbound,Low,Alert,NS-EDGE-01,G3/2,1,,Unacknowledged
+2026-11-17 20:22:58,Cross-Site Scripting in Form (synthetic 03),SYN-0003,192.0.2.180,203.0.113.17,1262,53,UDP,Inbound,Info,Block,NS-EDGE-02,G5/1,2,,Unacknowledged
+2026-11-17 20:35:05,SYN Flood Threshold Exceeded (synthetic 06),SYN-0006,192.0.2.185,203.0.113.20,1269,80,ICMP,Inbound,Critical,Block,NS-DMZ-01,G5/2,3,,Acknowledged
+2026-11-17 21:48:12,Peer-to-Peer Client Detected (synthetic 09),SYN-0009,198.51.100.56,203.0.113.23,1276,443,TCP,Outbound,High,Alert,NS-EDGE-01,G3/1,5,,Unacknowledged
+2026-11-17 21:01:19,SMTP Attachment With Macro (synthetic 12),SYN-0012,192.0.2.195,203.0.113.26,1283,445,UDP,Inbound,Medium,Block,NS-EDGE-02,G3/2,8,,Unacknowledged
+2026-11-17 22:14:26,TLS Certificate Mismatch (synthetic 15),SYN-0015,192.0.2.200,203.0.113.29,1290,25,ICMP,Inbound,Low,Block,NS-DMZ-01,G5/1,21,,Unacknowledged
+2026-11-17 22:27:33,ICMP Tunnel Pattern (synthetic 18),SYN-0018,192.0.2.205,203.0.113.32,1297,53,TCP,Inbound,Info,Alert,NS-EDGE-01,G5/2,44,,Unacknowledged
+2026-11-17 22:40:40,HTTP Command Injection Attempt (synthetic 01),SYN-0001,192.0.2.10,203.0.113.35,1304,80,UDP,Outbound,Critical,Block,NS-EDGE-02,G3/1,1,,Acknowledged
+2026-11-17 23:53:47,Suspicious Executable Download (synthetic 04),SYN-0004,192.0.2.15,203.0.113.38,1311,443,ICMP,Inbound,High,Block,NS-DMZ-01,G3/2,1,,Unacknowledged
+2026-11-17 23:06:54,Malware Callback Pattern (synthetic 07),SYN-0007,192.0.2.20,203.0.113.41,1318,445,TCP,Inbound,Medium,Alert,NS-EDGE-01,G5/1,2,,Unacknowledged
+2026-11-17 23:19:01,Stack Buffer Overflow Attempt (synthetic 10),SYN-0010,192.0.2.25,203.0.113.44,1325,25,UDP,Inbound,Low,Block,NS-EDGE-02,G5/2,3,,Unacknowledged
+2026-11-17 24:32:08,RDP Brute Force Pattern (synthetic 13),SYN-0013,192.0.2.30,203.0.113.47,1332,53,ICMP,Outbound,Info,Block,NS-DMZ-01,G3/1,5,,Unacknowledged
+2026-11-17 24:45:15,Suspicious PowerShell Download (synthetic 16),SYN-0016,198.51.100.65,203.0.113.50,1339,80,TCP,Inbound,Critical,Alert,NS-EDGE-01,G3/2,8,,Acknowledged
+2026-11-17 25:58:22,SSH Brute Force Pattern (synthetic 19),SYN-0019,192.0.2.40,203.0.113.53,1346,443,UDP,Inbound,High,Block,NS-EDGE-02,G5/1,21,,Unacknowledged
+2026-11-17 25:11:29,SQL Injection in URI (synthetic 02),SYN-0002,192.0.2.45,203.0.113.56,1353,445,ICMP,Inbound,Medium,Block,NS-DMZ-01,G5/2,44,,Unacknowledged
+2026-11-17 25:24:36,TCP Port Scan Detected (synthetic 05),SYN-0005,192.0.2.50,203.0.113.59,1360,25,TCP,Outbound,Low,Alert,NS-EDGE-01,G3/1,1,,Unacknowledged
+2026-11-17 26:37:43,Malformed SMB Header (synthetic 08),SYN-0008,192.0.2.55,203.0.113.62,1367,53,UDP,Inbound,Info,Block,NS-EDGE-02,G3/2,1,,Unacknowledged
+2026-11-17 26:50:50,DNS Tunnelling Pattern (synthetic 11),SYN-0011,192.0.2.60,203.0.113.65,1374,80,ICMP,Inbound,Critical,Block,NS-DMZ-01,G5/1,2,,Acknowledged
+2026-11-17 26:03:57,Kerberos Ticket Anomaly (synthetic 14),SYN-0014,192.0.2.65,203.0.113.68,1381,443,TCP,Inbound,High,Alert,NS-EDGE-01,G5/2,3,,Unacknowledged
+2026-11-17 27:16:04,SMB Lateral Movement Pattern (synthetic 17),SYN-0017,192.0.2.70,203.0.113.71,1388,445,UDP,Outbound,Medium,Block,NS-EDGE-02,G3/1,5,,Unacknowledged
+2026-11-17 27:29:11,Outbound C2 Beacon Pattern (synthetic 20),SYN-0020,192.0.2.75,203.0.113.74,1395,25,ICMP,Inbound,Low,Block,NS-DMZ-01,G3/2,8,,Unacknowledged
+2026-11-17 27:42:18,Cross-Site Scripting in Form (synthetic 03),SYN-0003,198.51.100.74,203.0.113.77,1402,53,TCP,Inbound,Info,Alert,NS-EDGE-01,G5/1,21,,Unacknowledged
+2026-11-17 28:55:25,SYN Flood Threshold Exceeded (synthetic 06),SYN-0006,192.0.2.85,203.0.113.80,1409,80,UDP,Inbound,Critical,Block,NS-EDGE-02,G5/2,44,,Acknowledged
+2026-11-17 28:08:32,Peer-to-Peer Client Detected (synthetic 09),SYN-0009,192.0.2.90,203.0.113.83,1416,443,ICMP,Outbound,High,Block,NS-DMZ-01,G3/1,1,,Unacknowledged
+2026-11-17 29:21:39,SMTP Attachment With Macro (synthetic 12),SYN-0012,192.0.2.95,203.0.113.86,1423,445,TCP,Inbound,Medium,Alert,NS-EDGE-01,G3/2,1,,Unacknowledged
+2026-11-17 29:34:46,TLS Certificate Mismatch (synthetic 15),SYN-0015,192.0.2.100,203.0.113.89,1430,25,UDP,Inbound,Low,Block,NS-EDGE-02,G5/1,2,,Unacknowledged
+2026-11-17 29:47:53,ICMP Tunnel Pattern (synthetic 18),SYN-0018,192.0.2.105,203.0.113.92,1437,53,ICMP,Inbound,Info,Block,NS-DMZ-01,G5/2,3,,Unacknowledged
+2026-11-17 30:00:00,HTTP Command Injection Attempt (synthetic 01),SYN-0001,192.0.2.110,203.0.113.5,1444,80,TCP,Outbound,Critical,Alert,NS-EDGE-01,G3/1,5,,Acknowledged
+2026-11-17 30:13:07,Suspicious Executable Download (synthetic 04),SYN-0004,192.0.2.115,203.0.113.8,1451,443,UDP,Inbound,High,Block,NS-EDGE-02,G3/2,8,,Unacknowledged
+2026-11-17 30:26:14,Malware Callback Pattern (synthetic 07),SYN-0007,192.0.2.120,203.0.113.11,1458,445,ICMP,Inbound,Medium,Block,NS-DMZ-01,G5/1,21,,Unacknowledged
+2026-11-17 31:39:21,Stack Buffer Overflow Attempt (synthetic 10),SYN-0010,198.51.100.23,203.0.113.14,1465,25,TCP,Inbound,Low,Alert,NS-EDGE-01,G5/2,44,,Unacknowledged
+2026-11-17 31:52:28,RDP Brute Force Pattern (synthetic 13),SYN-0013,192.0.2.130,203.0.113.17,1472,53,UDP,Outbound,Info,Block,NS-EDGE-02,G3/1,1,,Unacknowledged
+2026-11-17 32:05:35,Suspicious PowerShell Download (synthetic 16),SYN-0016,192.0.2.135,203.0.113.20,1479,80,ICMP,Inbound,Critical,Block,NS-DMZ-01,G3/2,1,,Acknowledged
+2026-11-17 32:18:42,SSH Brute Force Pattern (synthetic 19),SYN-0019,192.0.2.140,203.0.113.23,1486,443,TCP,Inbound,High,Alert,NS-EDGE-01,G5/1,2,,Unacknowledged
+2026-11-17 32:31:49,SQL Injection in URI (synthetic 02),SYN-0002,192.0.2.145,203.0.113.26,1493,445,UDP,Inbound,Medium,Block,NS-EDGE-02,G5/2,3,,Unacknowledged
+2026-11-17 33:44:56,TCP Port Scan Detected (synthetic 05),SYN-0005,192.0.2.150,203.0.113.29,1500,25,ICMP,Outbound,Low,Block,NS-DMZ-01,G3/1,5,,Unacknowledged
+2026-11-17 33:57:03,Malformed SMB Header (synthetic 08),SYN-0008,192.0.2.155,203.0.113.32,1507,53,TCP,Inbound,Info,Alert,NS-EDGE-01,G3/2,8,,Unacknowledged
+2026-11-17 33:10:10,DNS Tunnelling Pattern (synthetic 11),SYN-0011,192.0.2.160,203.0.113.35,1514,80,UDP,Inbound,Critical,Block,NS-EDGE-02,G5/1,21,,Acknowledged
+2026-11-17 34:23:17,Kerberos Ticket Anomaly (synthetic 14),SYN-0014,192.0.2.165,203.0.113.38,1521,443,ICMP,Inbound,High,Block,NS-DMZ-01,G5/2,44,,Unacknowledged
+2026-11-17 34:36:24,SMB Lateral Movement Pattern (synthetic 17),SYN-0017,198.51.100.32,203.0.113.41,1528,445,TCP,Outbound,Medium,Alert,NS-EDGE-01,G3/1,1,,Unacknowledged
+2026-11-17 35:49:31,Outbound C2 Beacon Pattern (synthetic 20),SYN-0020,192.0.2.175,203.0.113.44,1535,25,UDP,Inbound,Low,Block,NS-EDGE-02,G3/2,1,,Unacknowledged
+2026-11-17 35:02:38,Cross-Site Scripting in Form (synthetic 03),SYN-0003,192.0.2.180,203.0.113.47,1542,53,ICMP,Inbound,Info,Block,NS-DMZ-01,G5/1,2,,Unacknowledged
+2026-11-17 35:15:45,SYN Flood Threshold Exceeded (synthetic 06),SYN-0006,192.0.2.185,203.0.113.50,1549,80,TCP,Inbound,Critical,Alert,NS-EDGE-01,G5/2,3,,Acknowledged
+2026-11-17 36:28:52,Peer-to-Peer Client Detected (synthetic 09),SYN-0009,192.0.2.190,203.0.113.53,1556,443,UDP,Outbound,High,Block,NS-EDGE-02,G3/1,5,,Unacknowledged
+2026-11-17 36:41:59,SMTP Attachment With Macro (synthetic 12),SYN-0012,192.0.2.195,203.0.113.56,1563,445,ICMP,Inbound,Medium,Block,NS-DMZ-01,G3/2,8,,Unacknowledged
+2026-11-17 36:54:06,TLS Certificate Mismatch (synthetic 15),SYN-0015,192.0.2.200,203.0.113.59,1570,25,TCP,Inbound,Low,Alert,NS-EDGE-01,G5/1,21,,Unacknowledged
+2026-11-17 37:07:13,ICMP Tunnel Pattern (synthetic 18),SYN-0018,192.0.2.205,203.0.113.62,1577,53,UDP,Inbound,Info,Block,NS-EDGE-02,G5/2,44,,Unacknowledged
+2026-11-17 37:20:20,HTTP Command Injection Attempt (synthetic 01),SYN-0001,192.0.2.10,203.0.113.65,1584,80,ICMP,Outbound,Critical,Block,NS-DMZ-01,G3/1,1,,Acknowledged
+2026-11-17 37:33:27,Suspicious Executable Download (synthetic 04),SYN-0004,198.51.100.41,203.0.113.68,1591,443,TCP,Inbound,High,Alert,NS-EDGE-01,G3/2,1,,Unacknowledged
+2026-11-17 38:46:34,Malware Callback Pattern (synthetic 07),SYN-0007,192.0.2.20,203.0.113.71,1598,445,UDP,Inbound,Medium,Block,NS-EDGE-02,G5/1,2,,Unacknowledged
+2026-11-17 38:59:41,Stack Buffer Overflow Attempt (synthetic 10),SYN-0010,192.0.2.25,203.0.113.74,1605,25,ICMP,Inbound,Low,Block,NS-DMZ-01,G5/2,3,,Unacknowledged
+2026-11-17 39:12:48,RDP Brute Force Pattern (synthetic 13),SYN-0013,192.0.2.30,203.0.113.77,1612,53,TCP,Outbound,Info,Alert,NS-EDGE-01,G3/1,5,,Unacknowledged
+2026-11-17 39:25:55,Suspicious PowerShell Download (synthetic 16),SYN-0016,192.0.2.35,203.0.113.80,1619,80,UDP,Inbound,Critical,Block,NS-EDGE-02,G3/2,8,,Acknowledged
+2026-11-17 39:38:02,SSH Brute Force Pattern (synthetic 19),SYN-0019,192.0.2.40,203.0.113.83,1626,443,ICMP,Inbound,High,Block,NS-DMZ-01,G5/1,21,,Unacknowledged
+2026-11-17 40:51:09,SQL Injection in URI (synthetic 02),SYN-0002,192.0.2.45,203.0.113.86,1633,445,TCP,Inbound,Medium,Alert,NS-EDGE-01,G5/2,44,,Unacknowledged
+2026-11-17 40:04:16,TCP Port Scan Detected (synthetic 05),SYN-0005,192.0.2.50,203.0.113.89,1640,25,UDP,Outbound,Low,Block,NS-EDGE-02,G3/1,1,,Unacknowledged
+2026-11-17 40:17:23,Malformed SMB Header (synthetic 08),SYN-0008,192.0.2.55,203.0.113.92,1647,53,ICMP,Inbound,Info,Block,NS-DMZ-01,G3/2,1,,Unacknowledged
+2026-11-17 41:30:30,DNS Tunnelling Pattern (synthetic 11),SYN-0011,198.51.100.50,203.0.113.5,1654,80,TCP,Inbound,Critical,Alert,NS-EDGE-01,G5/1,2,,Acknowledged
+2026-11-17 41:43:37,Kerberos Ticket Anomaly (synthetic 14),SYN-0014,192.0.2.65,203.0.113.8,1661,443,UDP,Inbound,High,Block,NS-EDGE-02,G5/2,3,,Unacknowledged
+2026-11-17 42:56:44,SMB Lateral Movement Pattern (synthetic 17),SYN-0017,192.0.2.70,203.0.113.11,1668,445,ICMP,Outbound,Medium,Block,NS-DMZ-01,G3/1,5,,Unacknowledged
+2026-11-17 42:09:51,Outbound C2 Beacon Pattern (synthetic 20),SYN-0020,192.0.2.75,203.0.113.14,1675,25,TCP,Inbound,Low,Alert,NS-EDGE-01,G3/2,8,,Unacknowledged
+2026-11-17 42:22:58,Cross-Site Scripting in Form (synthetic 03),SYN-0003,192.0.2.80,203.0.113.17,1682,53,UDP,Inbound,Info,Block,NS-EDGE-02,G5/1,21,,Unacknowledged
+2026-11-17 43:35:05,SYN Flood Threshold Exceeded (synthetic 06),SYN-0006,192.0.2.85,203.0.113.20,1689,80,ICMP,Inbound,Critical,Block,NS-DMZ-01,G5/2,44,,Acknowledged
+2026-11-17 43:48:12,Peer-to-Peer Client Detected (synthetic 09),SYN-0009,192.0.2.90,203.0.113.23,1696,443,TCP,Outbound,High,Alert,NS-EDGE-01,G3/1,1,,Unacknowledged
+2026-11-17 43:01:19,SMTP Attachment With Macro (synthetic 12),SYN-0012,192.0.2.95,203.0.113.26,1703,445,UDP,Inbound,Medium,Block,NS-EDGE-02,G3/2,1,,Unacknowledged
+2026-11-17 44:14:26,TLS Certificate Mismatch (synthetic 15),SYN-0015,192.0.2.100,203.0.113.29,1710,25,ICMP,Inbound,Low,Block,NS-DMZ-01,G5/1,2,,Unacknowledged
+2026-11-17 44:27:33,ICMP Tunnel Pattern (synthetic 18),SYN-0018,198.51.100.59,203.0.113.32,1717,53,TCP,Inbound,Info,Alert,NS-EDGE-01,G5/2,3,,Unacknowledged
+</script>
+<script>
+/* SecOps IPS Policy Inspector - core logic.
+ * Pure functions only: no DOM access, no network, no storage.
+ * Licensed for use with the purchased toolkit. SecOps Template Lab.
+ */
+(function (root) {
+  "use strict";
+
+  var LIMITS = {
+    maxBytes: 25 * 1024 * 1024,
+    maxRows: 200000,
+    maxPreviewRows: 5000
+  };
+
+  var POLICY_FIELDS = [
+    { key: "state", label: "State" },
+    { key: "name", label: "Name" },
+    { key: "signatureId", label: "Signature ID" },
+    { key: "direction", label: "Direction" },
+    { key: "severity", label: "Severity" },
+    { key: "priority", label: "Priority" },
+    { key: "cve", label: "CVE" },
+    { key: "microsoft", label: "Microsoft" },
+    { key: "snort", label: "Snort engine" },
+    { key: "category", label: "Attack category" },
+    { key: "subcategory", label: "Attack subcategory" },
+    { key: "response", label: "Response" },
+    { key: "capture", label: "Capture packets" },
+    { key: "managerActions", label: "Manager actions" }
+  ];
+
+  var EVENT_FIELDS = [
+    { key: "eventTime", label: "Event time" },
+    { key: "attackName", label: "Attack name" },
+    { key: "signatureId", label: "Signature ID" },
+    { key: "sourceIp", label: "Source IP" },
+    { key: "destinationIp", label: "Destination IP" },
+    { key: "sourcePort", label: "Source port" },
+    { key: "destinationPort", label: "Destination port" },
+    { key: "protocol", label: "Protocol" },
+    { key: "direction", label: "Direction" },
+    { key: "severity", label: "Severity" },
+    { key: "response", label: "Response" },
+    { key: "sensor", label: "Sensor" },
+    { key: "iface", label: "Interface" },
+    { key: "eventCount", label: "Event count" },
+    { key: "cve", label: "CVE" },
+    { key: "ack", label: "Acknowledgement" }
+  ];
+
+  var SYNONYMS = {
+    state: ["state", "status", "enabled", "sigstate", "signaturestate", "active"],
+    name: ["name", "attackname", "attack", "signaturename", "signame", "rule", "rulename", "description"],
+    signatureId: ["signatureid", "sigid", "attackid", "id", "signature", "sig", "ruleid", "ipsid"],
+    direction: ["direction", "dir", "trafficdirection"],
+    severity: ["severity", "sev", "risk", "attackseverity", "threatseverity", "prioritylevel"],
+    priority: ["priority", "btp", "rank", "prioritylevel"],
+    cve: ["cve", "cveid", "cveidentifier", "cves"],
+    microsoft: ["microsoft", "ms", "msbulletin"],
+    snort: ["snort", "snortengine", "snortrule", "engine"],
+    category: ["attackcategory", "category", "attacktype", "class"],
+    subcategory: ["attacksubcategory", "subcategory", "subclass"],
+    response: ["response", "action", "sensoraction", "sensorresponse", "decision"],
+    capture: ["capturepackets", "capture", "packetcapture", "packets"],
+    managerActions: ["manageractions", "manageraction", "manager"],
+    eventTime: ["eventtime", "time", "timestamp", "datetime", "date", "firstseen", "lastupdated"],
+    attackName: ["attackname", "attack", "name", "signaturename"],
+    sourceIp: ["sourceip", "srcip", "attackerip", "attacker", "src"],
+    destinationIp: ["destinationip", "destip", "dstip", "targetip", "target", "dst"],
+    sourcePort: ["sourceport", "srcport", "attackerport"],
+    destinationPort: ["destinationport", "destport", "dstport", "targetport"],
+    protocol: ["protocol", "proto"],
+    sensor: ["sensor", "device", "sensorid", "deviceid", "ipsid"],
+    iface: ["interface", "iface", "port", "interfaceid"],
+    eventCount: ["eventcount", "count", "attackcount", "occurrences", "hits", "instances"],
+    ack: ["acknowledgement", "acknowledgementstatus", "ack", "acknowledged", "state"]
+  };
+
+  function normHeader(h) {
+    return String(h == null ? "" : h).toLowerCase().replace(/[^a-z0-9]/g, "");
+  }
+
+  /* ---------------------------------------------------------------- CSV */
+
+  function detectDelimiter(text) {
+    var sample = text.slice(0, 8192);
+    var candidates = [",", ";", "\t", "|"];
+    var best = ",";
+    var bestScore = -1;
+    for (var i = 0; i < candidates.length; i++) {
+      var d = candidates[i];
+      var counts = countDelimiterPerLine(sample, d);
+      if (counts.length === 0) continue;
+      var first = counts[0] || 0;
+      var consistent = counts.filter(function (c) { return c === first; }).length;
+      var score = first * 2 + consistent - Math.abs(counts.length - consistent);
+      if (first > 0 && score > bestScore) {
+        bestScore = score;
+        best = d;
+      }
+    }
+    return best;
+  }
+
+  function countDelimiterPerLine(sample, delim) {
+    var lines = sample.split(/\r\n|\n|\r/).filter(function (l) { return l.trim() !== ""; });
+    var out = [];
+    for (var i = 0; i < Math.min(lines.length, 20); i++) {
+      var line = lines[i];
+      var count = 0;
+      var inQuotes = false;
+      for (var j = 0; j < line.length; j++) {
+        var ch = line[j];
+        if (ch === '"') inQuotes = !inQuotes;
+        else if (ch === delim && !inQuotes) count++;
+      }
+      out.push(count);
+    }
+    return out;
+  }
+
+  function parseDelimited(text, opts) {
+    opts = opts || {};
+    var delim = opts.delimiter || detectDelimiter(text);
+    var hasHeader = opts.hasHeader !== false;
+    var rows = [];
+    var row = [];
+    var field = "";
+    var inQuotes = false;
+    var sawQuote = false;
+    var i = 0;
+    var len = text.length;
+
+    if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+
+    for (i = 0; i < len; i++) {
+      var ch = text[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; }
+          else { inQuotes = false; }
+        } else {
+          field += ch;
+        }
+        continue;
+      }
+      if (ch === '"' && field === "") { inQuotes = true; sawQuote = true; continue; }
+      if (ch === delim) { row.push(field); field = ""; continue; }
+      if (ch === "\r") {
+        if (text[i + 1] === "\n") i++;
+        row.push(field); field = "";
+        rows.push(row); row = [];
+        continue;
+      }
+      if (ch === "\n") {
+        row.push(field); field = "";
+        rows.push(row); row = [];
+        continue;
+      }
+      field += ch;
+    }
+    if (field !== "" || row.length > 0) {
+      row.push(field);
+      rows.push(row);
+    }
+    rows = rows.filter(function (r) {
+      return !(r.length === 1 && String(r[0]).trim() === "");
+    });
+
+    var headers = [];
+    var body = rows;
+    if (hasHeader && rows.length > 0) {
+      headers = uniqueHeaders(rows[0]);
+      body = rows.slice(1);
+    } else if (rows.length > 0) {
+      headers = rows[0].map(function (_, idx) { return "Column " + (idx + 1); });
+    }
+    if (body.length > LIMITS.maxRows) {
+      body = body.slice(0, LIMITS.maxRows);
+    }
+    var ragged = 0;
+    for (var r = 0; r < body.length; r++) {
+      if (body[r].length !== headers.length) ragged++;
+    }
+    return {
+      delimiter: delim,
+      headers: headers,
+      rows: body,
+      rowCount: body.length,
+      columnCount: headers.length,
+      raggedRows: ragged,
+      hadQuotes: sawQuote
+    };
+  }
+
+  function uniqueHeaders(raw) {
+    var seen = {};
+    return raw.map(function (h, idx) {
+      var base = String(h == null ? "" : h).trim() || ("Column " + (idx + 1));
+      var key = base.toLowerCase();
+      if (!seen[key]) {
+        seen[key] = 1;
+        return base;
+      }
+      seen[key] = seen[key] + 1;
+      return base + " (" + seen[key] + ")";
+    });
+  }
+
+  /* ---------------------------------------------------------- mapping */
+
+  function guessMapping(headers, kind) {
+    var fields = kind === "events" ? EVENT_FIELDS : POLICY_FIELDS;
+    var used = {};
+    var mapping = {};
+    var normalized = headers.map(normHeader);
+    fields.forEach(function (f) {
+      var syns = SYNONYMS[f.key] || [normHeader(f.label)];
+      for (var s = 0; s < syns.length; s++) {
+        var syn = syns[s];
+        for (var i = 0; i < normalized.length; i++) {
+          if (used[i]) continue;
+          if (normalized[i] === syn) {
+            mapping[f.key] = i;
+            used[i] = true;
+            return;
+          }
+        }
+      }
+    });
+    fields.forEach(function (f) {
+      if (mapping[f.key] != null) return;
+      var syns = SYNONYMS[f.key] || [];
+      for (var s = 0; s < syns.length; s++) {
+        for (var i = 0; i < normalized.length; i++) {
+          if (used[i]) continue;
+          if (normalized[i].indexOf(syns[s]) !== -1 && syns[s].length > 3) {
+            mapping[f.key] = i;
+            used[i] = true;
+            return;
+          }
+        }
+      }
+    });
+    return mapping;
+  }
+
+  function buildRecords(headers, rows, mapping) {
+    var out = new Array(rows.length);
+    for (var r = 0; r < rows.length; r++) {
+      var src = rows[r];
+      var rec = { __row: r + 2 };
+      for (var key in mapping) {
+        if (!Object.prototype.hasOwnProperty.call(mapping, key)) continue;
+        var idx = mapping[key];
+        rec[key] = idx == null ? "" : String(src[idx] == null ? "" : src[idx]).trim();
+      }
+      out[r] = rec;
+    }
+    return out;
+  }
+
+  /* ------------------------------------------------------- normalizing */
+
+  var SEV_ORDER = { Critical: 4, High: 3, Medium: 2, Low: 1, Info: 0, Unknown: -1 };
+
+  function normalizeSeverity(v) {
+    var s = String(v || "").toLowerCase().trim();
+    if (!s) return "Unknown";
+    if (/(crit|severe|4)/.test(s) && s.indexOf("hi") === -1) return "Critical";
+    if (/(high|major|3)/.test(s)) return "High";
+    if (/(med|moderate|2)/.test(s)) return "Medium";
+    if (/(low|minor|1)/.test(s)) return "Low";
+    if (/(info|none|0)/.test(s)) return "Info";
+    return capitalize(s);
+  }
+
+  function normalizeState(v) {
+    var s = String(v || "").toLowerCase().trim();
+    if (!s) return "Unknown";
+    if (/(^|\W)(enabled|enable|on|active|yes|true|1)(\W|$)/.test(s)) return "Enabled";
+    if (/(disabled|disable|off|inactive|no|false|0)/.test(s)) return "Disabled";
+    return capitalize(s);
+  }
+
+  function normalizeResponse(v) {
+    var s = String(v || "").toLowerCase().trim();
+    if (!s) return "Unknown";
+    if (/(block|drop|deny|prevent|reset|deny)/.test(s)) return "Block";
+    if (/(alert|detect|log|monitor|notify|permit|allow)/.test(s)) return "Alert";
+    if (/(ignore|suppress|exception|bypass)/.test(s)) return "Ignore";
+    return capitalize(s);
+  }
+
+  function normalizeDirection(v) {
+    var s = String(v || "").toLowerCase().trim();
+    if (/inbound|ingress|in\b/.test(s) && !/out/.test(s)) return "Inbound";
+    if (/outbound|egress|out\b/.test(s)) return "Outbound";
+    if (/both|bidir/.test(s)) return "Both";
+    return s ? capitalize(s) : "Unknown";
+  }
+
+  function capitalize(s) {
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  function truthy(v) {
+    var s = String(v == null ? "" : v).toLowerCase().trim();
+    if (["yes", "y", "true", "1", "on", "enabled"].indexOf(s) !== -1) return true;
+    if (["no", "n", "false", "0", "off", "disabled"].indexOf(s) !== -1) return false;
+    return null;
+  }
+
+  /* ---------------------------------------------------------- analysis */
+
+  var DEFAULT_RULES = {
+    reviewHighSeverity: true,
+    reviewDisabled: true,
+    reviewAlertOnly: true,
+    reviewMissingCapture: false,
+    reviewMissingCve: false,
+    captureRequiredSeverities: ["Critical", "High"]
+  };
+
+  function analyzePolicy(records, rules) {
+    rules = mergeRules(rules);
+    var summary = {
+      total: records.length,
+      bySeverity: {},
+      byResponse: {},
+      byState: {},
+      byDirection: {},
+      byCategory: {},
+      reviewRequired: 0,
+      expectedConfiguration: 0,
+      missingInformation: 0
+    };
+    var queue = [];
+    var seenKey = {};
+    var duplicates = 0;
+
+    for (var i = 0; i < records.length; i++) {
+      var rec = records[i];
+      var sev = normalizeSeverity(rec.severity);
+      var state = normalizeState(rec.state);
+      var resp = normalizeResponse(rec.response);
+      var dir = normalizeDirection(rec.direction);
+      var cat = rec.category ? rec.category : "Unspecified";
+      bump(summary.bySeverity, sev);
+      bump(summary.byResponse, resp);
+      bump(summary.byState, state);
+      bump(summary.byDirection, dir);
+      bump(summary.byCategory, cat);
+
+      var labels = [];
+      var reasons = [];
+
+      if (rules.reviewDisabled && state === "Disabled") {
+        labels.push("REVIEW_REQUIRED");
+        reasons.push("Signature is disabled");
+      }
+      if (rules.reviewAlertOnly && resp === "Alert" && SEV_ORDER[sev] >= SEV_ORDER[rules.minSeverityForAlertReview || "High"]) {
+        labels.push("REVIEW_REQUIRED");
+        reasons.push("High-severity signature is alert-only");
+      }
+      if (rules.reviewHighSeverity && SEV_ORDER[sev] >= SEV_ORDER["High"] && resp === "Block") {
+        labels.push("VERIFIED");
+        reasons.push("High-severity signature is blocking");
+      }
+      if (rules.reviewMissingCapture && captureMissing(rec, rules, sev)) {
+        labels.push("REVIEW_REQUIRED");
+        reasons.push("No packet capture on a high-severity signature");
+      }
+      if (rules.reviewMissingCve && !rec.cve && SEV_ORDER[sev] >= SEV_ORDER["High"]) {
+        labels.push("MISSING_INFORMATION");
+        reasons.push("No CVE mapping recorded");
+      }
+      if (!rec.name && !rec.signatureId) {
+        labels.push("MISSING_INFORMATION");
+        reasons.push("No signature identifier or name");
+      }
+      if (sev === "Unknown") {
+        labels.push("MISSING_INFORMATION");
+        reasons.push("Severity not recognised");
+      }
+
+      var key = keyOf(rec, "signature");
+      if (key.value) {
+        if (seenKey[key.value]) duplicates++;
+        seenKey[key.value] = true;
+      }
+
+      if (labels.length) {
+        var primary = labels.indexOf("REVIEW_REQUIRED") !== -1 ? "REVIEW_REQUIRED"
+          : (labels.indexOf("MISSING_INFORMATION") !== -1 ? "MISSING_INFORMATION" : labels[0]);
+        if (primary === "REVIEW_REQUIRED") summary.reviewRequired++;
+        else if (primary === "MISSING_INFORMATION") summary.missingInformation++;
+        else summary.expectedConfiguration++;
+        queue.push({
+          row: rec.__row,
+          signatureId: rec.signatureId || "",
+          name: rec.name || "",
+          category: cat,
+          direction: dir,
+          severity: sev,
+          response: resp,
+          state: state,
+          capture: rec.capture || "",
+          cve: rec.cve || "",
+          label: primary,
+          reasons: reasons.join("; "),
+          comment: ""
+        });
+      }
+    }
+    summary.duplicateKeys = duplicates;
+    return { summary: summary, queue: queue, rules: rules };
+  }
+
+  function captureMissing(rec, rules, sev) {
+    if (rules.captureRequiredSeverities.indexOf(sev) === -1) return false;
+    var v = truthy(rec.capture);
+    return v === false || rec.capture === "" || rec.capture == null;
+  }
+
+  function mergeRules(rules) {
+    var out = {};
+    for (var k in DEFAULT_RULES) if (Object.prototype.hasOwnProperty.call(DEFAULT_RULES, k)) out[k] = DEFAULT_RULES[k];
+    if (rules) for (var j in rules) if (Object.prototype.hasOwnProperty.call(rules, j)) out[j] = rules[j];
+    return out;
+  }
+
+  function bump(obj, key) {
+    obj[key] = (obj[key] || 0) + 1;
+  }
+
+  function keyOf(rec, strategy) {
+    var sig = String(rec.signatureId || "").trim();
+    if (strategy !== "composite" && sig) {
+      return { value: "sig:" + sig.toLowerCase(), kind: "signature", ambiguous: false };
+    }
+    var parts = [
+      String(rec.name || "").toLowerCase(),
+      normalizeDirection(rec.direction).toLowerCase(),
+      String(rec.category || "").toLowerCase()
+    ];
+    if (!parts[0] && !sig) return { value: "", kind: "none", ambiguous: false };
+    var value = "cmp:" + parts.join("|");
+    return { value: value, kind: "composite", ambiguous: !sig };
+  }
+
+  function diffPolicies(baseRecords, currentRecords, options) {
+    options = options || {};
+    var strategy = options.strategy || "signature";
+    var result = {
+      added: [],
+      removed: [],
+      modified: [],
+      unmatched: [],
+      duplicateBase: 0,
+      duplicateCurrent: 0,
+      ambiguous: 0,
+      comparedFields: ["severity", "state", "response", "capture", "managerActions", "cve"]
+    };
+    var baseMap = indexRecords(baseRecords, strategy, "base", result);
+    var curMap = indexRecords(currentRecords, strategy, "current", result);
+
+    for (var key in curMap) {
+      if (!Object.prototype.hasOwnProperty.call(curMap, key)) continue;
+      var cur = curMap[key];
+      if (!baseMap[key]) {
+        result.added.push(summarize(cur));
+        continue;
+      }
+      var base = baseMap[key];
+      var changes = [];
+      if (normalizeSeverity(base.severity) !== normalizeSeverity(cur.severity)) {
+        changes.push({ field: "Severity", from: normalizeSeverity(base.severity), to: normalizeSeverity(cur.severity) });
+      }
+      if (normalizeState(base.state) !== normalizeState(cur.state)) {
+        changes.push({ field: "State", from: normalizeState(base.state), to: normalizeState(cur.state) });
+      }
+      if (normalizeResponse(base.response) !== normalizeResponse(cur.response)) {
+        changes.push({ field: "Response", from: normalizeResponse(base.response), to: normalizeResponse(cur.response) });
+      }
+      if (String(base.capture || "") !== String(cur.capture || "")) {
+        changes.push({ field: "Capture", from: base.capture || "", to: cur.capture || "" });
+      }
+      if (String(base.managerActions || "") !== String(cur.managerActions || "")) {
+        changes.push({ field: "Manager actions", from: base.managerActions || "", to: cur.managerActions || "" });
+      }
+      if (String(base.cve || "") !== String(cur.cve || "")) {
+        changes.push({ field: "CVE", from: base.cve || "", to: cur.cve || "" });
+      }
+      if (changes.length) {
+        var item = summarize(cur);
+        item.changes = changes;
+        item.keyKind = cur.__keyKind;
+        result.modified.push(item);
+      }
+    }
+    for (var bkey in baseMap) {
+      if (!Object.prototype.hasOwnProperty.call(baseMap, bkey)) continue;
+      if (!curMap[bkey]) result.removed.push(summarize(baseMap[bkey]));
+    }
+    return result;
+  }
+
+  function indexRecords(records, strategy, side, result) {
+    var map = {};
+    for (var i = 0; i < records.length; i++) {
+      var rec = records[i];
+      var key = keyOf(rec, strategy);
+      rec.__keyKind = key.kind;
+      if (!key.value) {
+        result.unmatched.push(summarize(rec));
+        continue;
+      }
+      if (map[key.value]) {
+        if (side === "base") result.duplicateBase++;
+        else result.duplicateCurrent++;
+        result.unmatched.push(summarize(rec));
+        continue;
+      }
+      if (key.ambiguous) result.ambiguous++;
+      map[key.value] = rec;
+    }
+    return map;
+  }
+
+  function summarize(rec) {
+    return {
+      row: rec.__row,
+      signatureId: rec.signatureId || "",
+      name: rec.name || "",
+      direction: normalizeDirection(rec.direction),
+      severity: normalizeSeverity(rec.severity),
+      state: normalizeState(rec.state),
+      response: normalizeResponse(rec.response),
+      capture: rec.capture || "",
+      cve: rec.cve || ""
+    };
+  }
+
+  /* ------------------------------------------------------------ events */
+
+  function parseTime(v) {
+    if (v == null || v === "") return null;
+    var s = String(v).trim();
+    var d = new Date(s.replace(" ", "T"));
+    if (!isNaN(d.getTime())) return d;
+    var m = s.match(/^(\d{4})[-/](\d{2})[-/](\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
+    if (m) {
+      var dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6] || 0));
+      return isNaN(dt.getTime()) ? null : dt;
+    }
+    var epoch = Number(s);
+    if (!isNaN(epoch) && s.length >= 10) {
+      return new Date(s.length === 10 ? epoch * 1000 : epoch);
+    }
+    return null;
+  }
+
+  function analyzeEvents(records) {
+    var out = {
+      totalRows: records.length,
+      totalEvents: 0,
+      bySeverity: {},
+      byResponse: {},
+      byAttack: [],
+      bySource: [],
+      byDestination: [],
+      byHour: {},
+      bySensor: {},
+      repeated: [],
+      unparsedTimes: 0,
+      acknowledged: 0,
+      unacknowledged: 0,
+      firstSeen: null,
+      lastSeen: null,
+      blockedEvents: 0,
+      alertedEvents: 0
+    };
+    var attacks = {};
+    var sources = {};
+    var dests = {};
+    var repeatMap = {};
+    for (var i = 0; i < records.length; i++) {
+      var rec = records[i];
+      var count = Number(String(rec.eventCount || "1").replace(/[^0-9.-]/g, ""));
+      if (!isFinite(count) || count <= 0) count = 1;
+      out.totalEvents += count;
+      var sev = normalizeSeverity(rec.severity);
+      var resp = normalizeResponse(rec.response);
+      bump(out.bySeverity, sev);
+      bump(out.byResponse, resp);
+      if (resp === "Block") out.blockedEvents += count;
+      else if (resp === "Alert") out.alertedEvents += count;
+      var name = rec.attackName || rec.signatureId || "Unnamed";
+      attacks[name] = attacks[name] || { name: name, signatureId: rec.signatureId || "", count: 0, events: 0, severity: sev, response: resp };
+      attacks[name].count++;
+      attacks[name].events += count;
+      if (rec.sourceIp) {
+        sources[rec.sourceIp] = sources[rec.sourceIp] || { ip: rec.sourceIp, count: 0, events: 0 };
+        sources[rec.sourceIp].count++;
+        sources[rec.sourceIp].events += count;
+      }
+      if (rec.destinationIp) {
+        dests[rec.destinationIp] = dests[rec.destinationIp] || { ip: rec.destinationIp, count: 0, events: 0 };
+        dests[rec.destinationIp].count++;
+        dests[rec.destinationIp].events += count;
+      }
+      if (rec.sensor) bump(out.bySensor, rec.sensor);
+      var t = parseTime(rec.eventTime);
+      if (t) {
+        var hk = t.toISOString().slice(0, 13) + ":00";
+        bump(out.byHour, hk);
+        if (!out.firstSeen || t < out.firstSeen) out.firstSeen = t;
+        if (!out.lastSeen || t > out.lastSeen) out.lastSeen = t;
+      } else {
+        out.unparsedTimes++;
+      }
+      var ack = String(rec.ack || "").toLowerCase();
+      if (/ack|yes|true/.test(ack) && !/unack/.test(ack)) out.acknowledged++;
+      else if (ack) out.unacknowledged++;
+
+      var sig = rec.signatureId || rec.attackName || "";
+      if (sig) {
+        var rk = sig + "|" + (rec.sourceIp || "") + "|" + (rec.destinationIp || "");
+        repeatMap[rk] = repeatMap[rk] || { signatureId: sig, attackName: rec.attackName || "", sourceIp: rec.sourceIp || "", destinationIp: rec.destinationIp || "", count: 0, events: 0 };
+        repeatMap[rk].count++;
+        repeatMap[rk].events += count;
+      }
+    }
+    out.byAttack = topN(attacks, "events", 10);
+    out.bySource = topN(sources, "events", 10);
+    out.byDestination = topN(dests, "events", 10);
+    out.repeated = Object.keys(repeatMap).map(function (k) { return repeatMap[k]; })
+      .filter(function (r) { return r.count > 1; })
+      .sort(function (a, b) { return b.count - a.count; })
+      .slice(0, 20);
+    return out;
+  }
+
+  function topN(map, field, n) {
+    return Object.keys(map).map(function (k) { return map[k]; })
+      .sort(function (a, b) { return (b[field] || 0) - (a[field] || 0); })
+      .slice(0, n);
+  }
+
+  function falsePositiveCandidates(events) {
+    var out = [];
+    var byAttack = {};
+    for (var i = 0; i < events.byAttack.length; i++) {
+      var a = events.byAttack[i];
+      if (a.count >= 5) {
+        out.push({
+          attack: a.name,
+          signatureId: a.signatureId,
+          alerts: a.count,
+          events: a.events,
+          severity: a.severity,
+          response: a.response,
+          reason: "High alert volume (" + a.count + " alerts); validate with packet capture before any exception"
+        });
+      }
+      byAttack[a.name] = true;
+    }
+    return out;
+  }
+
+  /* -------------------------------------------------------------- CSV out */
+
+  function csvCell(value) {
+    var s = value == null ? "" : String(value);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/["\n\r,]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function toCSV(headers, rows) {
+    var lines = [headers.map(csvCell).join(",")];
+    for (var i = 0; i < rows.length; i++) {
+      lines.push(rows[i].map(csvCell).join(","));
+    }
+    return lines.join("\r\n");
+  }
+
+  function bytesOf(str) {
+    if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(str).length;
+    return str.length;
+  }
+
+  function preview(rows, max) {
+    max = max || 200;
+    return rows.slice(0, max);
+  }
+
+  var api = {
+    LIMITS: LIMITS,
+    POLICY_FIELDS: POLICY_FIELDS,
+    EVENT_FIELDS: EVENT_FIELDS,
+    DEFAULT_RULES: DEFAULT_RULES,
+    detectDelimiter: detectDelimiter,
+    parseDelimited: parseDelimited,
+    guessMapping: guessMapping,
+    buildRecords: buildRecords,
+    normalizeSeverity: normalizeSeverity,
+    normalizeState: normalizeState,
+    normalizeResponse: normalizeResponse,
+    normalizeDirection: normalizeDirection,
+    analyzePolicy: analyzePolicy,
+    diffPolicies: diffPolicies,
+    analyzeEvents: analyzeEvents,
+    falsePositiveCandidates: falsePositiveCandidates,
+    parseTime: parseTime,
+    toCSV: toCSV,
+    csvCell: csvCell,
+    bytesOf: bytesOf,
+    preview: preview,
+    keyOf: keyOf
+  };
+
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.IPS = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/* SecOps IPS Policy Inspector - user interface wiring.
+ * Uses the core module (window.IPS). No network calls, no storage.
+ */
+(function () {
+  "use strict";
+  var IPS = window.IPS;
+
+  var state = {
+    policy: { headers: [], rows: [], records: [], mapping: null, analysis: null, fileName: "", page: 0, rowsPerPage: 50, filter: { search: "", severity: "", label: "" } },
+    compare: { base: null, current: null, result: null },
+    events: { records: [], analysis: null, fileName: "" }
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        if (k === "text") node.textContent = attrs[k];
+        else if (k === "className") node.className = attrs[k];
+        else node.setAttribute(k, attrs[k]);
+      });
+    }
+    (children || []).forEach(function (c) { if (c) node.appendChild(c); });
+    return node;
+  }
+  function clearAll(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function fmt(n) { return Number(n || 0).toLocaleString("en-US"); }
+  function pct(part, total) {
+    if (!total) return "0%";
+    return (Math.round((part / total) * 1000) / 10).toFixed(1) + "%";
+  }
+
+  function status(msg, kind) {
+    var box = $("status");
+    box.textContent = msg || "";
+    if (kind) box.setAttribute("data-kind", kind);
+    else box.removeAttribute("data-kind");
+  }
+
+  /* ------------------------------------------------------------- tabs */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+
+  function selectTab(tab, setFocus) {
+    tabs.forEach(function (t) {
+      var selected = t === tab;
+      t.setAttribute("aria-selected", selected ? "true" : "false");
+      t.tabIndex = selected ? 0 : -1;
+      var panel = document.getElementById(t.getAttribute("aria-controls"));
+      if (panel) panel.hidden = !selected;
+    });
+    if (setFocus) tab.focus();
+  }
+
+  tabs.forEach(function (tab, index) {
+    tab.addEventListener("click", function () { selectTab(tab, false); });
+    tab.addEventListener("keydown", function (ev) {
+      var next = null;
+      if (ev.key === "ArrowRight") next = tabs[(index + 1) % tabs.length];
+      else if (ev.key === "ArrowLeft") next = tabs[(index - 1 + tabs.length) % tabs.length];
+      else if (ev.key === "Home") next = tabs[0];
+      else if (ev.key === "End") next = tabs[tabs.length - 1];
+      if (next) { ev.preventDefault(); selectTab(next, true); }
+    });
+  });
+
+  /* ---------------------------------------------------------- file IO */
+  function readFile(file, encoding, onText) {
+    if (!file) { status("Choose a file first.", "error"); return; }
+    if (file.size > IPS.LIMITS.maxBytes) {
+      status("That file is " + (file.size / 1048576).toFixed(1) + " MB. The limit is 25 MB. Split the export by date range.", "error");
+      return;
+    }
+    var reader = new FileReader();
+    reader.onerror = function () { status("The file could not be read. It may be locked or corrupted.", "error"); };
+    reader.onload = function () {
+      try {
+        var buffer = reader.result;
+        var enc = encoding || detectEncoding(new Uint8Array(buffer));
+        var text;
+        try {
+          text = new TextDecoder(enc, { fatal: false }).decode(buffer);
+        } catch (e) {
+          text = new TextDecoder("utf-8", { fatal: false }).decode(buffer);
+        }
+        if (!text || text.trim() === "") { status("The file is empty.", "error"); return; }
+        onText(text, file.name);
+      } catch (err) {
+        status("Unexpected error while reading the file: " + err.message, "error");
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function detectEncoding(bytes) {
+    if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) return "utf-8";
+    if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) return "utf-16le";
+    if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) return "utf-16be";
+    return "utf-8";
+  }
+
+  /* --------------------------------------------------- mapping widget */
+  function renderMapping(headers, kind) {
+    var grid = $("mappingGrid");
+    clearAll(grid);
+    var fields = kind === "events" ? IPS.EVENT_FIELDS : IPS.POLICY_FIELDS;
+    var guess = IPS.guessMapping(headers, kind);
+    fields.forEach(function (f) {
+      var select = el("select", { id: "map-" + f.key });
+      select.appendChild(el("option", { value: "", text: "Not mapped" }));
+      headers.forEach(function (h, idx) {
+        var opt = el("option", { value: String(idx), text: h });
+        if (guess[f.key] === idx) opt.selected = true;
+        select.appendChild(opt);
+      });
+      if (guess[f.key] == null) select.value = "";
+      var wrap = el("div", { className: "field" }, [
+        el("label", { "for": "map-" + f.key, text: f.label }),
+        select
+      ]);
+      grid.appendChild(wrap);
+    });
+    return guess;
+  }
+
+  function readMapping(kind) {
+    var fields = kind === "events" ? IPS.EVENT_FIELDS : IPS.POLICY_FIELDS;
+    var map = {};
+    fields.forEach(function (f) {
+      var sel = $("map-" + f.key);
+      if (sel && sel.value !== "") map[f.key] = Number(sel.value);
+    });
+    return map;
+  }
+
+  /* --------------------------------------------------- policy loading */
+  function loadPolicyText(text, fileName) {
+    var delimiter = $("policyDelimiter").value;
+    var parsed;
+    try {
+      parsed = IPS.parseDelimited(text, {
+        delimiter: delimiter === "auto" ? undefined : delimiter,
+        hasHeader: $("policyHeader").checked
+      });
+    } catch (err) {
+      status("The file could not be parsed as CSV: " + err.message, "error");
+      return;
+    }
+    if (!parsed.headers.length || parsed.rowCount === 0) {
+      status("No data rows were found. Check the delimiter and whether the first row holds column names.", "error");
+      return;
+    }
+    state.policy.headers = parsed.headers;
+    state.policy.rows = parsed.rows;
+    state.policy.fileName = fileName || "loaded data";
+    state.policy.page = 0;
+    state.policy.filter = { search: "", severity: "", label: "" };
+    $("reviewSearch").value = "";
+    $("reviewSeverity").value = "";
+    $("reviewLabel").value = "";
+
+    var guess = renderMapping(parsed.headers, "policy");
+    state.policy.mapping = guess;
+    state.policy.records = IPS.buildRecords(parsed.headers, parsed.rows, guess);
+    $("mappingDetails").open = true;
+
+    var notes = [];
+    notes.push("Loaded " + fmt(parsed.rowCount) + " rows and " + fmt(parsed.columnCount) + " columns from " + state.policy.fileName + " (delimiter: " + (parsed.delimiter === "\t" ? "tab" : parsed.delimiter) + ").");
+    if (parsed.raggedRows) notes.push(fmt(parsed.raggedRows) + " rows had a different number of fields and were padded or trimmed.");
+    if (!Object.keys(guess).length) notes.push("No columns were recognised automatically. Set the mapping manually.");
+    status(notes.join(" "), "ok");
+
+    runAnalysis();
+    $("policyResults").hidden = false;
+  }
+
+  function runAnalysis() {
+    var m = state.policy.mapping || {};
+    var result = IPS.analyzePolicy(state.policy.records, {
+      reviewHighSeverity: true,
+      reviewDisabled: true,
+      reviewAlertOnly: true,
+      reviewMissingCapture: $("ruleCapture").checked,
+      reviewMissingCve: $("ruleCve").checked,
+      minSeverityForAlertReview: $("ruleMinSeverity").value
+    });
+    state.policy.analysis = result;
+    renderPolicySummary(result);
+    renderDistribution($("severityBars"), $("severityTable"), result.summary.bySeverity, "severity");
+    renderDistribution($("responseBars"), $("responseTable"), result.summary.byResponse, "response");
+    renderReviewQueue();
+    renderRecordsTable();
+    var mapped = Object.keys(m).length;
+    $("reviewCaption").textContent = "Review queue (" + fmt(result.queue.length) + " items, " + mapped + " mapped columns)";
+  }
+
+  function renderPolicySummary(result) {
+    var s = result.summary;
+    var list = $("policySummary");
+    clearAll(list);
+    var tiles = [
+      ["Records loaded", fmt(s.total), ""],
+      ["Review required", fmt(s.reviewRequired), s.reviewRequired ? "danger" : "ok"],
+      ["Missing information", fmt(s.missingInformation), s.missingInformation ? "warn" : "ok"],
+      ["Duplicate signature keys", fmt(s.duplicateKeys || 0), s.duplicateKeys ? "warn" : "ok"]
+    ];
+    tiles.forEach(function (t) {
+      var v = el("span", { className: "v", text: t[1] });
+      if (t[2]) v.setAttribute("data-tone", t[2]);
+      list.appendChild(el("li", null, [el("span", { className: "k", text: t[0] }), v]));
+    });
+  }
+
+  function renderDistribution(barsEl, tableEl, map, kind) {
+    clearAll(barsEl);
+    var tbody = tableEl.querySelector("tbody");
+    clearAll(tbody);
+    var entries = Object.keys(map).map(function (k) { return [k, map[k]]; })
+      .sort(function (a, b) { return b[1] - a[1]; });
+    var total = entries.reduce(function (acc, e) { return acc + e[1]; }, 0);
+    var max = entries.length ? entries[0][1] : 1;
+    entries.forEach(function (e) {
+      var width = Math.max(2, Math.round((e[1] / max) * 100));
+      var bar = el("span", { className: "bar" });
+      bar.style.width = width + "%";
+      barsEl.appendChild(el("li", null, [
+        el("span", { className: "label", text: e[0] }),
+        bar,
+        el("span", { className: "value", text: fmt(e[1]) })
+      ]));
+      tbody.appendChild(el("tr", null, [
+        el("th", { scope: "row", text: e[0] }),
+        el("td", { className: "num", text: fmt(e[1]) }),
+        el("td", { className: "num", text: pct(e[1], total) })
+      ]));
+    });
+    if (!entries.length) {
+      tbody.appendChild(el("tr", null, [el("td", { colspan: "3", text: "No data" })]));
+    }
+  }
+
+  function filteredQueue() {
+    var q = state.policy.analysis ? state.policy.analysis.queue.slice() : [];
+    var f = state.policy.filter;
+    q = q.filter(function (r) {
+      if (f.severity && r.severity !== f.severity) return false;
+      if (f.label && r.label !== f.label) return false;
+      if (f.search) {
+        var hay = (r.signatureId + " " + r.name + " " + r.category + " " + r.reasons).toLowerCase();
+        if (hay.indexOf(f.search.toLowerCase()) === -1) return false;
+      }
+      return true;
+    });
+    var order = { Critical: 0, High: 1, Medium: 2, Low: 3, Info: 4, Unknown: 5 };
+    q.sort(function (a, b) {
+      var d = (order[a.severity] || 5) - (order[b.severity] || 5);
+      if (d !== 0) return d;
+      return String(a.name).localeCompare(String(b.name));
+    });
+    return q;
+  }
+
+  function renderReviewQueue() {
+    var table = $("reviewTable");
+    var tbody = table.querySelector("tbody");
+    clearAll(tbody);
+    var q = filteredQueue();
+    var per = Number($("reviewRows").value) || 50;
+    var page = state.policy.page;
+    var pages = Math.max(1, Math.ceil(q.length / per));
+    if (page >= pages) page = pages - 1;
+    state.policy.page = page;
+    var slice = q.slice(page * per, page * per + per);
+    slice.forEach(function (r) {
+      var tone = r.label === "REVIEW_REQUIRED" ? "danger" : (r.label === "MISSING_INFORMATION" ? "warn" : "ok");
+      tbody.appendChild(el("tr", null, [
+        el("td", { className: "num", text: String(r.row) }),
+        el("td", { text: r.signatureId || "—" }),
+        el("td", { text: r.name || "—" }),
+        el("td", { text: r.severity }),
+        el("td", { text: r.response }),
+        el("td", { text: r.state }),
+        el("td", null, [el("span", { className: "tag", "data-tone": tone, text: r.label })]),
+        el("td", { text: r.reasons })
+      ]));
+    });
+    if (!slice.length) {
+      tbody.appendChild(el("tr", null, [el("td", { colspan: "8", text: q.length ? "No rows on this page" : "No rows match the filters" })]));
+    }
+    $("reviewPageInfo").textContent = q.length
+      ? "Page " + (page + 1) + " of " + pages + " — " + fmt(q.length) + " items"
+      : "No items";
+    $("reviewPrev").disabled = page <= 0;
+    $("reviewNext").disabled = page >= pages - 1;
+  }
+
+  function renderRecordsTable() {
+    var table = $("recordsTable");
+    var thead = table.querySelector("thead");
+    var tbody = table.querySelector("tbody");
+    clearAll(thead);
+    clearAll(tbody);
+    var headers = state.policy.headers;
+    var headRow = el("tr");
+    headers.forEach(function (h) { headRow.appendChild(el("th", { scope: "col", text: h })); });
+    thead.appendChild(headRow);
+    var rows = state.policy.rows.slice(0, 200);
+    var truncated = state.policy.rows.length > 200;
+    rows.forEach(function (r) {
+      var tr = el("tr");
+      headers.forEach(function (_, i) {
+        tr.appendChild(el("td", { text: r[i] == null ? "" : String(r[i]).slice(0, 500) }));
+      });
+      tbody.appendChild(tr);
+    });
+    $("recordsCaption").textContent = truncated
+      ? "Policy records as loaded, first 200 of " + fmt(state.policy.rows.length)
+      : "Policy records as loaded (" + fmt(state.policy.rows.length) + ")";
+  }
+
+  /* -------------------------------------------------------- downloads */
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: mime || "text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = el("a", { href: url, download: name });
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function stamp() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes());
+  }
+
+  /* ----------------------------------------------------------- events */
+  function loadEventText(text, fileName) {
+    var delimiter = $("eventDelimiter").value;
+    var parsed = IPS.parseDelimited(text, {
+      delimiter: delimiter === "auto" ? undefined : delimiter,
+      hasHeader: true
+    });
+    if (!parsed.rowCount) { status("No event rows were found in that file.", "error"); return; }
+    var mapping = IPS.guessMapping(parsed.headers, "events");
+    var records = IPS.buildRecords(parsed.headers, parsed.rows, mapping);
+    var analysis = IPS.analyzeEvents(records);
+    state.events = { records: records, analysis: analysis, fileName: fileName };
+    renderEvents(analysis, parsed);
+    $("eventResults").hidden = false;
+    status("Loaded " + fmt(parsed.rowCount) + " event rows from " + fileName + ". " + fmt(analysis.totalEvents) + " attack instances in total.", "ok");
+  }
+
+  function renderEvents(a, parsed) {
+    var list = $("eventSummary");
+    clearAll(list);
+    var tiles = [
+      ["Rows", fmt(a.totalRows)],
+      ["Attack instances", fmt(a.totalEvents)],
+      ["Blocked instances", fmt(a.blockedEvents)],
+      ["Alerted instances", fmt(a.alertedEvents)],
+      ["Unparsed timestamps", fmt(a.unparsedTimes)],
+      ["Window", a.firstSeen ? shortTime(a.firstSeen) + " to " + shortTime(a.lastSeen) : "not available"]
+    ];
+    tiles.forEach(function (t) {
+      list.appendChild(el("li", null, [el("span", { className: "k", text: t[0] }), el("span", { className: "v", text: t[1] })]));
+    });
+
+    fill($("topAttackTable"), a.byAttack.map(function (x) {
+      return [x.name, x.signatureId || "—", fmt(x.count), fmt(x.events), x.severity, x.response];
+    }), ["attack", "signature", "alerts", "instances", "severity", "response"]);
+
+    fill($("topSourceTable"), a.bySource.map(function (x) { return [x.ip, fmt(x.count), fmt(x.events)]; }), null, ["ip", "alerts", "instances"]);
+    fill($("topDestTable"), a.byDestination.map(function (x) { return [x.ip, fmt(x.count), fmt(x.events)]; }), null, ["ip", "alerts", "instances"]);
+    fill($("repeatTable"), a.repeated.map(function (x) {
+      return [x.signatureId || "—", x.attackName || "—", x.sourceIp || "—", x.destinationIp || "—", fmt(x.count), fmt(x.events)];
+    }), null, ["signature", "attack", "source", "destination", "alerts", "instances"]);
+
+    var fps = IPS.falsePositiveCandidates(a);
+    fill($("fpTable"), fps.map(function (x) {
+      return [x.attack, x.signatureId || "—", fmt(x.alerts), fmt(x.events), x.reason];
+    }), null, ["attack", "signature", "alerts", "instances", "reason"]);
+
+    $("eventReport").value = buildReport(a, parsed);
+  }
+
+  function fill(table, rows, numericKeys, headers) {
+    var tbody = table.querySelector("tbody");
+    clearAll(tbody);
+    rows.forEach(function (r) {
+      var tr = el("tr");
+      r.forEach(function (cell, i) {
+        var isNum = numericKeys && numericKeys[i] && i > 0;
+        tr.appendChild(el("td", { className: isNum ? "num" : "", text: String(cell) }));
+      });
+      tbody.appendChild(tr);
+    });
+    if (!rows.length) {
+      var cols = table.querySelectorAll("thead th").length || 1;
+      tbody.appendChild(el("tr", null, [el("td", { colspan: String(cols), text: "No data in this export" })]));
+    }
+  }
+
+  function shortTime(d) {
+    if (!d) return "";
+    return d.toISOString().replace("T", " ").slice(0, 16) + "Z";
+  }
+
+  function buildReport(a, parsed) {
+    var lines = [];
+    lines.push("IPS attack log summary");
+    lines.push("Source file: " + state.events.fileName);
+    lines.push("Rows: " + fmt(a.totalRows) + " | Attack instances: " + fmt(a.totalEvents));
+    if (a.firstSeen) lines.push("Window: " + shortTime(a.firstSeen) + " to " + shortTime(a.lastSeen));
+    lines.push("Blocked instances: " + fmt(a.blockedEvents) + " | Alerted instances: " + fmt(a.alertedEvents));
+    lines.push("");
+    lines.push("Counts above are detection counts. They are not counts of successful attacks or compromised hosts.");
+    if (a.byAttack.length) {
+      lines.push("");
+      lines.push("Top attacks:");
+      a.byAttack.slice(0, 5).forEach(function (x) {
+        lines.push("- " + x.name + (x.signatureId ? " (" + x.signatureId + ")" : "") + ": " + fmt(x.count) + " alerts, " + fmt(x.events) + " instances, " + x.severity + ", response " + x.response);
+      });
+    }
+    if (a.bySource.length) {
+      lines.push("");
+      lines.push("Top sources: " + a.bySource.slice(0, 5).map(function (x) { return x.ip + " (" + fmt(x.events) + ")"; }).join(", "));
+    }
+    if (a.byDestination.length) {
+      lines.push("Top destinations: " + a.byDestination.slice(0, 5).map(function (x) { return x.ip + " (" + fmt(x.events) + ")"; }).join(", "));
+    }
+    var fps = IPS.falsePositiveCandidates(a);
+    if (fps.length) {
+      lines.push("");
+      lines.push("Validation queue (volume only, not a finding):");
+      fps.slice(0, 5).forEach(function (x) {
+        lines.push("- " + x.attack + ": " + fmt(x.alerts) + " alerts, " + fmt(x.events) + " instances");
+      });
+    }
+    lines.push("");
+    lines.push("Prepared with SecOps Template Lab IPS Policy and Attack Log Inspector. Validate before distribution.");
+    return lines.join("\n");
+  }
+
+  /* -------------------------------------------------------- diff flow */
+  function runDiff() {
+    if (!state.compare.base || !state.compare.current) {
+      status("Load both a baseline export and a current export first.", "error");
+      return;
+    }
+    var strategy = $("diffStrategy").value;
+    var baseRecs = IPS.buildRecords(state.compare.base.parsed.headers, state.compare.base.parsed.rows, state.compare.base.mapping);
+    var curRecs = IPS.buildRecords(state.compare.current.parsed.headers, state.compare.current.parsed.rows, state.compare.current.mapping);
+    var result = IPS.diffPolicies(baseRecs, curRecs, { strategy: strategy });
+    state.compare.result = result;
+    renderDiff(result);
+    $("diffResults").hidden = false;
+    status("Compared " + fmt(baseRecs.length) + " baseline records with " + fmt(curRecs.length) + " current records.", "ok");
+  }
+
+  function renderDiff(r) {
+    var list = $("diffSummary");
+    clearAll(list);
+    var tiles = [
+      ["Added", fmt(r.added.length), r.added.length ? "warn" : "ok"],
+      ["Removed", fmt(r.removed.length), r.removed.length ? "danger" : "ok"],
+      ["Modified", fmt(r.modified.length), r.modified.length ? "warn" : "ok"],
+      ["Unmatched", fmt(r.unmatched.length), r.unmatched.length ? "warn" : "ok"],
+      ["Duplicate keys", fmt(r.duplicateBase + r.duplicateCurrent), (r.duplicateBase + r.duplicateCurrent) ? "warn" : "ok"],
+      ["Composite matches", fmt(r.ambiguous), r.ambiguous ? "warn" : "ok"]
+    ];
+    tiles.forEach(function (t) {
+      list.appendChild(el("li", null, [el("span", { className: "k", text: t[0] }), el("span", { className: "v", text: t[1] })]));
+    });
+
+    var modRows = [];
+    r.modified.forEach(function (m) {
+      m.changes.forEach(function (c) {
+        modRows.push([m.signatureId || "—", m.name || "—", c.field, c.from || "—", c.to || "—", m.keyKind === "composite" ? "composite" : "signature ID"]);
+      });
+    });
+    fill($("diffModifiedTable"), modRows, null, ["signature", "name", "field", "from", "to", "match"]);
+
+    fill($("diffAddedTable"), r.added.map(function (x) {
+      return [x.signatureId || "—", x.name || "—", x.severity, x.response, x.state];
+    }), null, ["signature", "name", "severity", "response", "state"]);
+
+    fill($("diffRemovedTable"), r.removed.map(function (x) {
+      return [x.signatureId || "—", x.name || "—", x.severity, x.response, x.state];
+    }), null, ["signature", "name", "severity", "response", "state"]);
+
+    fill($("diffUnmatchedTable"), r.unmatched.slice(0, 500).map(function (x) {
+      return [x.signatureId || "—", x.name || "—", x.severity, x.response, String(x.row)];
+    }), null, ["signature", "name", "severity", "response", "row"]);
+  }
+
+  /* --------------------------------------------------------- handlers */
+  $("policyFile").addEventListener("change", function (ev) {
+    var file = ev.target.files && ev.target.files[0];
+    var enc = $("policyEncoding").value;
+    readFile(file, enc === "auto" ? null : enc, loadPolicyText);
+  });
+
+  $("demoPolicy").addEventListener("click", function () {
+    var csv = $("demoPolicyCsv").textContent;
+    loadPolicyText(csv, "synthetic-policy-sample.csv");
+    $("policyResults").hidden = false;
+    document.getElementById("panel-policy").scrollIntoView({ block: "start" });
+  });
+
+  $("clearPolicy").addEventListener("click", function () {
+    state.policy = { headers: [], rows: [], records: [], mapping: null, analysis: null, fileName: "", page: 0, rowsPerPage: 50, filter: { search: "", severity: "", label: "" } };
+    $("policyResults").hidden = true;
+    $("policyFile").value = "";
+    clearAll($("mappingGrid"));
+    clearAll($("reviewTable").querySelector("tbody"));
+    clearAll($("recordsTable").querySelector("tbody"));
+    status("Policy data cleared from this tab.", "ok");
+  });
+
+  $("applyMapping").addEventListener("click", function () {
+    if (!state.policy.headers.length) { status("Load a policy file first.", "error"); return; }
+    state.policy.mapping = readMapping("policy");
+    state.policy.records = IPS.buildRecords(state.policy.headers, state.policy.rows, state.policy.mapping);
+    state.policy.page = 0;
+    runAnalysis();
+    status("Mapping applied to " + fmt(state.policy.records.length) + " rows.", "ok");
+  });
+
+  ["reviewSearch", "reviewSeverity", "reviewLabel"].forEach(function (id) {
+    var node = $(id);
+    var handler = function () {
+      state.policy.filter = {
+        search: $("reviewSearch").value.trim(),
+        severity: $("reviewSeverity").value,
+        label: $("reviewLabel").value
+      };
+      state.policy.page = 0;
+      renderReviewQueue();
+    };
+    node.addEventListener(id === "reviewSearch" ? "input" : "change", handler);
+  });
+
+  $("reviewRows").addEventListener("change", function () {
+    state.policy.page = 0;
+    renderReviewQueue();
+  });
+
+  $("reviewPrev").addEventListener("click", function () {
+    state.policy.page = Math.max(0, state.policy.page - 1);
+    renderReviewQueue();
+  });
+
+  $("reviewNext").addEventListener("click", function () {
+    state.policy.page = state.policy.page + 1;
+    renderReviewQueue();
+  });
+
+  $("ruleCapture").addEventListener("change", runAnalysis);
+  $("ruleCve").addEventListener("change", runAnalysis);
+  $("ruleMinSeverity").addEventListener("change", runAnalysis);
+
+  $("exportReview").addEventListener("click", function () {
+    if (!state.policy.analysis) { status("Nothing to export yet.", "error"); return; }
+    var q = filteredQueue();
+    var rows = q.map(function (r) {
+      return [r.row, r.signatureId, r.name, r.category, r.direction, r.severity, r.response, r.state, r.capture, r.cve, r.label, r.reasons, r.comment];
+    });
+    var csv = IPS.toCSV(["Source row", "Signature ID", "Name", "Category", "Direction", "Severity", "Response", "State", "Capture", "CVE", "Review label", "Reasons", "Analyst comment"], rows);
+    download("ips-review-queue-" + stamp() + ".csv", csv);
+    status("Exported " + fmt(rows.length) + " review items.", "ok");
+  });
+
+  $("exportNormalized").addEventListener("click", function () {
+    if (!state.policy.records.length) { status("Nothing to export yet.", "error"); return; }
+    var mapping = state.policy.mapping || {};
+    var keys = Object.keys(mapping);
+    var headers = ["Source row"].concat(keys.map(function (k) {
+      var f = IPS.POLICY_FIELDS.filter(function (x) { return x.key === k; })[0];
+      return f ? f.label : k;
+    }));
+    var rows = state.policy.records.map(function (rec) {
+      return [rec.__row].concat(keys.map(function (k) { return rec[k] || ""; }));
+    });
+    download("ips-normalized-policy-" + stamp() + ".csv", IPS.toCSV(headers, rows));
+    status("Exported " + fmt(rows.length) + " normalized records.", "ok");
+  });
+
+  $("printReport").addEventListener("click", function () {
+    window.print();
+  });
+
+  /* drag and drop (enhancement; the file input is the accessible control) */
+  var dropZone = $("policyDrop");
+  ["dragenter", "dragover"].forEach(function (evName) {
+    dropZone.addEventListener(evName, function (ev) {
+      ev.preventDefault();
+      dropZone.classList.add("is-active");
+    });
+  });
+  ["dragleave", "drop"].forEach(function (evName) {
+    dropZone.addEventListener(evName, function (ev) {
+      ev.preventDefault();
+      dropZone.classList.remove("is-active");
+    });
+  });
+  dropZone.addEventListener("drop", function (ev) {
+    var file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+    if (file) readFile(file, null, loadPolicyText);
+  });
+
+  /* ------------------------------------------------------------ diff */
+  function parseInto(file, encoding) {
+    return new Promise(function (resolve, reject) {
+      if (!file) { reject(new Error("No file")); return; }
+      if (file.size > IPS.LIMITS.maxBytes) { reject(new Error("File larger than 25 MB")); return; }
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error("Read error")); };
+      reader.onload = function () {
+        var text = new TextDecoder("utf-8", { fatal: false }).decode(reader.result);
+        var parsed = IPS.parseDelimited(text, { hasHeader: true });
+        var mapping = IPS.guessMapping(parsed.headers, "policy");
+        resolve({ parsed: parsed, mapping: mapping, name: file.name });
+      };
+      reader.readAsArrayBuffer(file);
+    });
+  }
+
+  $("baseFile").addEventListener("change", function (ev) {
+    parseInto(ev.target.files[0], "utf-8").then(function (res) {
+      state.compare.base = res;
+      status("Baseline loaded: " + res.name + " (" + fmt(res.parsed.rowCount) + " rows).", "ok");
+    }).catch(function (err) { status("Baseline could not be loaded: " + err.message, "error"); });
+  });
+
+  $("curFile").addEventListener("change", function (ev) {
+    parseInto(ev.target.files[0], "utf-8").then(function (res) {
+      state.compare.current = res;
+      status("Current export loaded: " + res.name + " (" + fmt(res.parsed.rowCount) + " rows).", "ok");
+    }).catch(function (err) { status("Current export could not be loaded: " + err.message, "error"); });
+  });
+
+  $("runDiff").addEventListener("click", runDiff);
+
+  $("demoDiff").addEventListener("click", function () {
+    var baseText = $("demoPolicyCsv").textContent;
+    var base = IPS.parseDelimited(baseText, { hasHeader: true });
+    var currentRows = base.rows.map(function (r) { return r.slice(); });
+    var header = base.headers.map(function (h) { return h.toLowerCase(); });
+    var iResponse = header.indexOf("response");
+    var iSeverity = header.indexOf("severity");
+    var iState = header.indexOf("state");
+    if (iResponse !== -1) {
+      currentRows[0][iResponse] = "Alert";
+      currentRows[3][iResponse] = "Block";
+    }
+    if (iSeverity !== -1) currentRows[5][iSeverity] = "High";
+    if (iState !== -1) currentRows[7][iState] = "Disabled";
+    if (currentRows.length > 2) currentRows.pop();
+    currentRows.push(["Enabled", "Synthetic: new signature for demo comparison", "SYN-9901", "Inbound", "High", "High", "", "No", "No", "Demo category", "Demo subcategory", "Block", "Post", ""]);
+    var cur = { headers: base.headers, rows: currentRows };
+    state.compare.base = { parsed: base, mapping: IPS.guessMapping(base.headers, "policy"), name: "synthetic-policy-baseline.csv" };
+    state.compare.current = { parsed: cur, mapping: IPS.guessMapping(base.headers, "policy"), name: "synthetic-policy-current.csv" };
+    runDiff();
+    document.getElementById("panel-compare").scrollIntoView({ block: "start" });
+  });
+
+  $("exportDiff").addEventListener("click", function () {
+    if (!state.compare.result) { status("Run a comparison first.", "error"); return; }
+    var r = state.compare.result;
+    var rows = [];
+    r.added.forEach(function (x) { rows.push(["Added", x.signatureId, x.name, "", "", "", x.severity, x.response, x.state]); });
+    r.removed.forEach(function (x) { rows.push(["Removed", x.signatureId, x.name, "", "", "", x.severity, x.response, x.state]); });
+    r.modified.forEach(function (m) {
+      m.changes.forEach(function (c) {
+        rows.push(["Modified", m.signatureId, m.name, c.field, c.from, c.to, m.severity, m.response, m.state]);
+      });
+    });
+    r.unmatched.forEach(function (x) { rows.push(["Unmatched", x.signatureId, x.name, "", "", "", x.severity, x.response, x.state]); });
+    download("ips-policy-diff-" + stamp() + ".csv",
+      IPS.toCSV(["Change", "Signature ID", "Name", "Field", "Baseline value", "Current value", "Current severity", "Current response", "Current state"], rows));
+    status("Exported " + fmt(rows.length) + " change rows.", "ok");
+  });
+
+  /* ---------------------------------------------------------- events */
+  $("eventFile").addEventListener("change", function (ev) {
+    var file = ev.target.files && ev.target.files[0];
+    readFile(file, null, loadEventText);
+  });
+
+  $("demoEvents").addEventListener("click", function () {
+    loadEventText($("demoEventCsv").textContent, "synthetic-attack-events.csv");
+    document.getElementById("panel-events").scrollIntoView({ block: "start" });
+  });
+
+  $("clearEvents").addEventListener("click", function () {
+    state.events = { records: [], analysis: null, fileName: "" };
+    $("eventResults").hidden = true;
+    $("eventFile").value = "";
+    status("Event data cleared from this tab.", "ok");
+  });
+
+  $("exportEvents").addEventListener("click", function () {
+    if (!state.events.records.length) { status("Nothing to export yet.", "error"); return; }
+    var mapping = IPS.guessMapping(Object.keys(state.events.records[0]).filter(function (k) { return k !== "__row"; }), "events");
+    var recs = state.events.records;
+    var keys = ["eventTime", "attackName", "signatureId", "sourceIp", "destinationIp", "sourcePort", "destinationPort", "protocol", "direction", "severity", "response", "sensor", "iface", "eventCount", "cve", "ack"];
+    var headers = keys.map(function (k) {
+      var f = IPS.EVENT_FIELDS.filter(function (x) { return x.key === k; })[0];
+      return f ? f.label : k;
+    });
+    var rows = recs.map(function (r) { return keys.map(function (k) { return r[k] || ""; }); });
+    download("ips-normalized-events-" + stamp() + ".csv", IPS.toCSV(headers, rows));
+    status("Exported " + fmt(rows.length) + " event rows.", "ok");
+  });
+
+  $("copyReport").addEventListener("click", function () {
+    var text = $("eventReport").value;
+    if (!text) { status("Analyze an event file first.", "error"); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        status("Summary copied to the clipboard.", "ok");
+      }).catch(function () {
+        $("eventReport").select();
+        status("Copy failed. The text is selected; use your browser's copy command.", "error");
+      });
+    } else {
+      $("eventReport").select();
+      status("Clipboard access is unavailable here. The text is selected; use your browser's copy command.", "error");
+    }
+  });
+
+  status("Ready. Load a file or use the synthetic demo data. Nothing is uploaded and nothing is stored.", "ok");
+})();
+
+</script>
+</body>
+</html>
