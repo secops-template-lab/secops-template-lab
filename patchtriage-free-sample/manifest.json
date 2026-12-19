@@ -1,0 +1,47 @@
+{
+ "product": "PatchTriage",
+ "version": "0.1.0",
+ "schema_version": "1.0.0",
+ "generated_at": "2026-12-14T22:50:59",
+ "files": {
+  "README.md": {
+   "bytes": 3177,
+   "sha256": "eb48b989fed29f5bfb3d2cb60fa2dc452685e2a329a15a0a02ab9b02c4fe4676"
+  },
+  "NOTICES.md": {
+   "bytes": 951,
+   "sha256": "be8a83290e841264783f9776a51a042ea568cd922dbf53ed725467b36d2ff914"
+  },
+  "patchtriage_sample_100.jsonl": {
+   "bytes": 385359,
+   "sha256": "6bd10f37496e3c7aab87cdf8e9e9d7f241952847c725cd663fb3e32027142a00"
+  },
+  "patchtriage_sample_100.csv": {
+   "bytes": 39142,
+   "sha256": "1489d832d703886b5bf6cdc00ace500ec352289198d87ded49c7e0790c72b8a4"
+  },
+  "changes.json": {
+   "bytes": 223,
+   "sha256": "671d8a327b5335b115892e9d50a6dfab26ce2193084d13707bacec1ee7c7f463"
+  },
+  "schema/record.schema.json": {
+   "bytes": 3427,
+   "sha256": "2406c354c6b7c7d95c53a2c04e04bcafa2ccd28d7117bbf0e7b11fc6dbfac53f"
+  }
+ },
+ "notices": [
+  "This product uses the NVD API but is not endorsed or certified by the NVD.",
+  "Contains data from the CISA Known Exploited Vulnerabilities catalog (CC0 1.0).",
+  "Contains CVE records. CVE is a trademark of The MITRE Corporation; records are used under the CVE Terms of Use (https://www.cve.org/Legal/TermsOfUse).",
+  "End-of-life dates derived from endoflife.date (MIT license).",
+  "EPSS scores are not included."
+ ],
+ "meta": {
+  "edition": "free_sample",
+  "records": 100,
+  "kev_catalog_version": "2026.12.11",
+  "kev_date_added_min": "2026-09-27",
+  "kev_date_added_max": "2026-12-11",
+  "selected_by": "KEV date_added descending, then publication_date"
+ }
+}
