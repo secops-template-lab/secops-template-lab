@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://patchtriage.example/schema/record-1.0.0.json",
+  "title": "PatchTriage record",
+  "description": "One CVE joined across CISA KEV (CC0), NVD (public domain) and endoflife.date (MIT). EPSS is intentionally absent.",
+  "type": "object",
+  "required": ["record_id", "cve_id", "vendor", "product", "affected_versions", "fixed_versions",
+               "CVE_ID", "CVSS", "KEV_status", "publication_date", "last_verified", "EOL_date",
+               "source_url", "source_license", "confidence", "verification_status",
+               "priority_score", "priority_band"],
+  "properties": {
+    "record_id": {"type": "string", "pattern": "^pt:CVE-"},
+    "cve_id": {"type": "string", "pattern": "^CVE-\\d{4}-\\d{4,}$"},
+    "CVE_ID": {"type": "string", "pattern": "^CVE-\\d{4}-\\d{4,}$"},
+    "vendor": {"type": ["string", "null"]},
+    "product": {"type": ["string", "null"]},
+    "model": {"type": ["string", "null"]},
+    "version": {"type": ["string", "null"]},
+    "affected_versions": {"type": "array", "items": {"type": "string"}},
+    "affected_detail": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "vendor": {"type": "string"},
+          "product": {"type": "string"},
+          "explicit_versions": {"type": "array", "items": {"type": "string"}},
+          "ranges": {"type": "array", "items": {"type": "object"}}
+        }
+      }
+    },
+    "fixed_versions": {"type": "array", "items": {"type": "string"}},
+    "fixed_versions_basis": {"enum": ["nvd_range_upper_bound", "unknown"]},
+    "CVSS": {
+      "type": ["object", "null"],
+      "properties": {
+        "version": {"type": ["string", "null"]},
+        "base_score": {"type": ["number", "null"], "minimum": 0, "maximum": 10},
+        "base_severity": {"type": ["string", "null"]},
+        "vector": {"type": ["string", "null"]}
+      }
+    },
+    "EPSS": {"type": "null"},
+    "KEV_status": {"type": "boolean"},
+    "KEV": {
+      "type": ["object", "null"],
+      "properties": {
+        "date_added": {"type": ["string", "null"]},
+        "due_date": {"type": ["string", "null"]},
+        "required_action": {"type": ["string", "null"]},
+        "known_ransomware_campaign_use": {"type": ["string", "null"]},
+        "vulnerability_name": {"type": ["string", "null"]}
+      }
+    },
+    "publication_date": {"type": ["string", "null"]},
+    "last_verified": {"type": "string", "format": "date"},
+    "EOS_date": {"type": ["string", "null"]},
+    "EOL_date": {"type": ["string", "null"]},
+    "EOL": {
+      "type": ["object", "null"],
+      "properties": {
+        "matched_product": {"type": ["string", "null"]},
+        "cycle": {"type": ["string", "null"]},
+        "status": {"enum": ["eol", "supported", "unknown"]}
+      }
+    },
+    "patch_status": {"enum": ["patch_available", "upgrade_required", "unknown"]},
+    "priority_score": {"type": "number", "minimum": 0, "maximum": 100},
+    "priority_band": {"enum": ["critical", "high", "medium", "low"]},
+    "priority_reasons": {"type": "array", "items": {"type": "string"}},
+    "confidence": {"enum": ["high", "medium", "low", "unknown"]},
+    "verification_status": {"enum": ["verified_public_sources", "partial"]},
+    "source_url": {"type": "array", "items": {"type": "string", "format": "uri"}},
+    "source_license": {"type": "array", "items": {"type": "string"}}
+  }
+}
